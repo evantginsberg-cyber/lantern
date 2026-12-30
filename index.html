@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern offline kit</title>
+<meta name="claude:search" content="Lantern is an offline emergency guide with games, made for a tablet. It has first aid steps, power outage, water, food and cold weather pages with their sources, a CPR beat, a food clock, a water calculator, timers and a screen light. Games are sudoku, solitaire, minesweeper, number merge, pairs and four in a row. Deep teal and white with a winter street at night. Also: survival guide, blackout kit, offline library.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0f4a50">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lantern">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0d2326;--mut:#476063;--deep:#0f4a50;--deep2:#0b383d;--on:#f1faf8;--ice:#e3f1ef;--line:#bcd5d2;--red:#c4211b;--redtx:#b01a15;--lamp:#ffd34d;--card:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1c1f;--ink:#e9f4f2;--mut:#a6c1be;--deep:#0d3a3f;--deep2:#092b2f;--ice:#123337;--line:#2a5055;--red:#b8241e;--redtx:#ff9a90;--card:#10292d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1c1f;--ink:#e9f4f2;--mut:#a6c1be;--deep:#0d3a3f;--deep2:#092b2f;--ice:#123337;--line:#2a5055;--red:#b8241e;--redtx:#ff9a90;--card:#10292d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+h1,h2,h3,.disp{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:700;line-height:1.12;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:24px;margin:34px 0 10px}h3{font-size:19px;margin:24px 0 6px}
+p{margin:0 0 12px}a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px;box-shadow:0 0 0 2px #0b383d}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.btn{min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.btn.main{background:var(--deep);border-color:var(--deep);color:var(--on)}
+.btn[aria-pressed=true]{background:var(--lamp);border-color:var(--lamp);color:#0d2326}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.js .view{display:none}.js .view.on{display:block}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:var(--on);position:sticky;top:0;z-index:20}
+header .wrap{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;gap:9px;align-items:center;text-decoration:none;font-size:22px;min-height:44px}
+.brand svg{width:26px;height:32px}
+nav.tabs{display:flex;gap:4px;margin-left:auto}
+nav.tabs a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;text-decoration:none;font-weight:600}
+nav.tabs a[aria-current]{background:var(--on);color:#0b383d}
+@media(max-width:640px){nav.tabs{width:100%;margin:0}nav.tabs a{flex:1;justify-content:center;padding:0 4px}}
+</style>
+<header><div class="wrap">
+<a class="brand disp" href="#home"><svg viewBox="0 0 26 32" aria-hidden="true"><path d="M8 7a5 5 0 0 1 10 0" fill="none" stroke="#f1faf8" stroke-width="2"/><rect x="6" y="7" width="14" height="4" rx="1.5" fill="#f1faf8"/><rect x="7" y="12" width="12" height="13" rx="2" fill="#ffd34d"/><path d="M13 14c3 3 3 8 0 9-3-1-3-6 0-9z" fill="#c4211b"/><rect x="4" y="26" width="18" height="5" rx="2" fill="#f1faf8"/></svg>Lantern</a>
+<nav class="tabs" aria-label="Sections"><a href="#home" data-t="home">Guide</a><a href="#tools" data-t="tools">Tools</a><a href="#games" data-t="games">Games</a><a href="#numbers" data-t="numbers">Numbers</a></nav>
+</div></header>
+
+<main>
+<section class="view" id="home" data-tab="home">
+<style>
+.hero{position:relative;background:#0f4a50;color:#f1faf8;overflow:hidden}
+.hero>svg{display:block;width:100%;height:clamp(250px,36vh,380px)}
+.hero .wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-start;padding-top:clamp(18px,3vw,34px);width:100%}
+.hero h1{max-width:20em;font-size:clamp(28px,4.6vw,40px)}
+#q{width:100%;max-width:560px;height:54px;margin-top:16px;border-radius:14px;border:0;padding:0 18px;font-size:18px;background:#fff;color:#0d2326}
+#q::placeholder{color:#476063;opacity:1}
+#hits{padding-top:14px}#hits a{display:block;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none}
+#hits b{font-size:19px}#hits span{display:block;color:var(--mut)}
+.urgent{background:var(--red);color:#fff;padding:20px 0 26px}
+.urgent h2{margin:0 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+.tiles a{display:flex;flex-direction:column;justify-content:center;min-height:68px;padding:10px 16px;border-radius:14px;text-decoration:none;font-weight:700;font-size:19px;line-height:1.2;background:var(--ice)}
+.tiles a small{font-weight:400;font-size:15px;color:var(--mut);margin-top:3px}
+.urgent .tiles a{background:#fff;color:#8f1510}
+@media(max-width:480px){.tiles{grid-template-columns:1fr 1fr}.tiles a{font-size:17px;padding:10px 12px}}
+.pad{padding-bottom:40px}
+@media(min-width:900px){#q{max-width:430px}#browse .tiles{grid-template-columns:repeat(5,1fr)}.view>.wrap>.tiles{grid-template-columns:repeat(3,1fr)}}
+</style>
+<div class="hero">
+<svg viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b383d"/><stop offset="1" stop-color="#3f8f90"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffd34d" stop-opacity=".75"/><stop offset="1" stop-color="#ffd34d" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="380" fill="url(#sky)"/>
+<circle cx="1010" cy="76" r="34" fill="#e9f6f3"/><circle cx="1024" cy="68" r="30" fill="#13454a"/>
+<path d="M0 270 180 215l150 40 210-60 220 62 190-50 250 60v113H0z" fill="#2f7678"/>
+<g fill="#0a2d31"><path d="M40 330v-88l62-44 62 44v88z"/><path d="M196 330v-118h96v118z"/><path d="M322 330v-80l70-50 70 50v80z"/><path d="M700 330v-92l66-46 66 46v92z"/><path d="M862 330v-122h104v122z"/><path d="M996 330v-84l72-50 72 50v84z"/></g>
+<g fill="#dff0ed"><path d="M30 246l72-51 72 51-8 7-64-45-64 45z"/><path d="M190 206h108v9H190z"/><path d="M312 254l80-57 80 57-8 7-72-51-72 51z"/><path d="M690 242l76-53 76 53-8 7-68-47-68 47z"/><path d="M856 202h116v9H856z"/><path d="M986 250l82-57 82 57-8 7-74-51-74 51z"/></g>
+<g fill="#164a4f"><path d="M66 262h22v26H66zM114 262h22v26h-22zM212 230h20v24h-20zM254 230h20v24h-20zM212 272h20v24h-20zM254 272h20v24h-20zM346 272h24v26h-24zM414 272h24v26h-24zM724 262h22v26h-22zM786 262h22v26h-22zM880 226h22v24h-22zM926 226h22v24h-22zM880 268h22v24h-22zM926 268h22v24h-22zM1020 270h24v26h-24zM1092 270h24v26h-24z"/></g>
+<circle cx="582" cy="270" r="170" fill="url(#glow)"/>
+<path d="M496 336v-96l86-60 86 60v96z" fill="#0d383d"/><path d="M484 244l98-69 98 69-9 8-89-62-89 62z" fill="#f4fbf9"/>
+<rect x="556" y="246" width="52" height="58" fill="#ffd34d"/><path d="M556 275h52M582 246v58" stroke="#0d383d" stroke-width="5"/>
+<path d="M548 304h68v7h-68z" fill="#f4fbf9"/>
+<g stroke="#0a2d31" stroke-width="7" fill="none"><path d="M648 360V120M620 138h56"/><path d="M620 138Q420 190 296 212M676 138q110 60 186 72" stroke-width="2.5"/></g>
+<path d="M0 326q200-22 420-4t420-2 360 4v60H0z" fill="#e6f4f1"/><path d="M520 336h124l44 44H470z" fill="#ffe9a3"/>
+<g fill="#f1faf8"><circle cx="800" cy="150" r="2.5"/><circle cx="905" cy="110" r="3"/><circle cx="1130" cy="150" r="3"/><circle cx="1090" cy="40" r="2.5"/></g>
+</svg>
+<div class="wrap"><h1>Emergency guide and games, offline</h1><input id="q" type="search" placeholder="Search: burn, freezer, bleach, generator" aria-label="Search the guide" autocomplete="off"></div>
+</div>
+<div id="hits" class="wrap pad" hidden></div>
+<div id="browse">
+<div class="urgent"><div class="wrap"><h2>Someone needs help now. Call 9-1-1 first.</h2><div class="tiles">
+<a href="#cpr">Not breathing</a><a href="#choking">Choking</a><a href="#bleeding">Heavy bleeding</a><a href="#heart">Heart attack or stroke</a><a href="#allergy">Allergic reaction or asthma</a><a href="#burns">Burns</a><a href="#poison">Poisoning or overdose</a><a href="#seizure">Seizure or low sugar</a><a href="#co">Carbon monoxide</a>
+</div></div></div>
+<div class="wrap pad">
+<h2>Power, water and food</h2><div class="tiles">
+<a href="#outage">Power is out<small>First hour and after</small></a><a href="#warm">Staying warm<small>And safe heating</small></a><a href="#food">Food<small>What to keep or toss</small></a><a href="#water">Safe water<small>Boil or bleach</small></a><a href="#lines">Lines and generators<small>Downed wires, backfeed</small></a><a href="#digital">Internet or banks down<small>Money, scams, contact</small></a><a href="#leaving">Leaving home<small>What to take and do</small></a><a href="#back">Power is back<small>Restart in order</small></a><a href="#kit">72-hour kit<small>Tick-off list</small></a>
+</div>
+<h2>Injuries and illness</h2><div class="tiles">
+<a href="#cold">Hypothermia and frostbite</a><a href="#heat">Heat stroke</a><a href="#bones">Broken bones and head injury</a><a href="#cuts">Cuts and nosebleeds</a>
+</div>
+<p style="margin-top:28px"><a href="#about">Sources and limits of this guide</a></p>
+</div></div>
+</section>
+
+<style>
+article{max-width:800px;margin:0 auto;padding:22px max(4vw,16px) 56px}
+article .lead{font-size:20px;line-height:1.4;margin:10px 0 18px}
+.up{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+ol.steps{list-style:none;counter-reset:n;margin:0 0 18px;padding:0}
+ol.steps li{counter-increment:n;position:relative;padding:11px 0 11px 54px;border-bottom:1px solid var(--line);font-size:19px;line-height:1.42}
+ol.steps li::before{content:counter(n);position:absolute;left:0;top:10px;width:36px;height:36px;border-radius:50%;background:var(--deep);color:#f1faf8;font-weight:700;display:grid;place-items:center;font-size:18px}
+.hot ol.steps li::before{background:var(--red)}
+article ul{margin:0 0 16px;padding-left:22px}article li{margin-bottom:7px}
+.no{background:var(--ice);border-radius:14px;padding:14px 18px 8px;margin:18px 0}
+.no h3{margin:0 0 6px;color:var(--redtx)}
+table{border-collapse:collapse;width:100%;margin:6px 0 18px}
+th,td{text-align:left;padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:480px){table{font-size:15px}}
+.src{color:var(--mut);font-size:15px;margin-top:26px}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;background:var(--deep);color:#f1faf8;text-decoration:none;font-weight:700;margin:4px 8px 8px 0}
+</style>
+
+<article class="view hot" id="cpr" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Not breathing: CPR</h1>
+<p class="lead">Start if they don't respond and aren't breathing normally. Gasping is not normal breathing.</p>
+<a class="go" href="#pacer">Start the CPR beat</a>
+<ol class="steps">
+<li>Make sure the area is safe. Tap them and shout.</li>
+<li>Tilt the head back and lift the chin. Look for breathing for 5 to 10 seconds.</li>
+<li><b>Call 9-1-1 on speaker</b> and send someone for a defibrillator (AED). If you are alone with a child or baby and would have to leave them to call, do 2 minutes of CPR first.</li>
+<li><b>Push hard and fast in the centre of the chest, 30 times.</b> Go at 100 to 120 a minute. Let the chest come all the way back up each time.</li>
+<li><b>Give 2 breaths.</b> Pinch the nose, seal your mouth over theirs, and blow just until the chest starts to rise. For a baby, cover the mouth and nose.</li>
+<li>Repeat 30 and 2 until they breathe, an AED is ready, or help takes over. Trade places about every 2 minutes if you can.</li>
+</ol>
+<p>For an adult, if you can't or won't give breaths, keep pushing without stopping. Children and babies need the breaths too, if you can give them.</p>
+<table style="table-layout:fixed"><thead><tr><th style="width:4.6em"></th><th>Adult</th><th>Child</th><th>Baby under 1</th></tr></thead><tbody>
+<tr><th>Hands</th><td>Two hands</td><td>One or two hands</td><td>Two fingers, or both thumbs with hands around the chest</td></tr>
+<tr><th>Depth</th><td>5 to 6 cm</td><td>A third of the chest, about 5 cm</td><td>A third of the chest, about 4 cm</td></tr>
+<tr><th>Pattern</th><td>30 and 2</td><td>30 and 2</td><td>30 and 2</td></tr></tbody></table>
+<h2>Using an AED</h2>
+<ul><li>Turn it on and do what it says.</li><li>Move the person out of water. Bare and dry the chest. Take off medical patches where the pads go.</li><li>Keep pads at least 2.5 cm apart, and that far from a pacemaker. On a small chest, put one on the front and one on the back.</li><li>Nobody touches the person during a shock. Go straight back to pushing afterward.</li></ul>
+<h2>Breathing, but not responding</h2>
+<p>Call 9-1-1. Roll them onto their side in one movement, supporting the head. Check breathing again right after, and keep checking.</p>
+<p class="src">Sources: Canadian Red Cross First Aid &amp; CPR guide (2025); HealthLink BC; AboutKidsHealth (SickKids).</p></article>
+
+<article class="view hot" id="choking" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Choking</h1>
+<p class="lead">If they can cough or speak, keep them coughing and stay close. If they can't breathe, cough or speak, act now.</p>
+<h2>Adult or child over 1</h2>
+<ol class="steps">
+<li>Have someone <b>call 9-1-1</b>.</li>
+<li>Lean them forward with your arm across the chest. Give up to <b>5 firm back blows</b> between the shoulder blades with the heel of your hand.</li>
+<li>Stand behind them. Put a fist just above the belly button, cover it with your other hand, and pull sharply in and up, up to <b>5 times</b>.</li>
+<li>Keep switching between the two until it comes out.</li>
+<li>If they go limp, lower them down and <b>start CPR</b> with chest compressions. Look in the mouth before breaths and remove only what you can see.</li>
+</ol>
+<p><b>Pregnant, or too big to reach around:</b> switch between back blows and chest thrusts. Put your fist on the middle of the chest and pull straight back.</p>
+<h2>Baby under 1</h2>
+<ol class="steps">
+<li>Lay the baby face down along your forearm, holding the jaw, head lower than the chest.</li>
+<li>Give <b>5 firm back blows</b> between the shoulder blades.</li>
+<li>Turn the baby face up, supporting the head. Give <b>5 firm chest pushes</b> with two fingers in the centre of the chest.</li>
+<li>Repeat until it comes out or the baby cries or breathes. If the baby goes limp, start baby CPR and call 9-1-1.</li>
+</ol>
+<div class="no"><h3>Don't</h3><ul><li>Don't use belly thrusts on a baby.</li><li>Don't sweep a finger blindly through the mouth.</li></ul></div>
+<h2>Alone</h2><p>Call 9-1-1, go where someone can see you, and thrust your belly hard against the back of a chair or a counter edge.</p>
+<a class="go" href="#cpr">Go to CPR</a>
+<p class="src">Source: Canadian Red Cross First Aid &amp; CPR guide (2025) and choking posters.</p></article>
+
+<article class="view hot" id="bleeding" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Heavy bleeding</h1>
+<p class="lead">Press hard, right away, and don't let up.</p>
+<ol class="steps">
+<li><b>Call 9-1-1.</b> Put on gloves if you have them.</li>
+<li><b>Press firmly</b> on the wound with a clean cloth or dressing.</li>
+<li>Keep the pressure on and bandage over it.</li>
+<li>If blood soaks through, <b>add more on top</b>. Leave the first layer in place.</li>
+<li>If pressure isn't stopping it on an arm or leg, use a tourniquet.</li>
+<li>Lay them down and keep them warm while you wait.</li>
+</ol>
+<h2>Tourniquet</h2>
+<ul><li>Place it 5 to 10 cm above the wound, and at least 2.5 cm above any joint.</li><li>Tighten until the bleeding stops, then secure it. It will hurt.</li><li><b>Write down the time.</b> Leave it on for medical staff to remove.</li><li>With no tourniquet, a folded triangular bandage twisted tight with a thick marker can work.</li></ul>
+<h2>Shock</h2>
+<p>Watch for cold clammy skin, confusion, weakness, thirst, fast breathing or drowsiness. Call 9-1-1 and keep treating the cause.</p>
+<div class="no"><h3>Don't</h3><ul><li>Don't give food or drink if you suspect bleeding inside the body.</li><li>Don't press straight on a head wound unless the bleeding is life-threatening. Press around it.</li><li>Don't cover or press a chest wound that is only bleeding a little.</li></ul></div>
+<p class="src">Source: Canadian Red Cross First Aid &amp; CPR guide (2025).</p></article>
+
+<article class="view hot" id="heart" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Heart attack or stroke</h1>
+<p class="lead">Both need 9-1-1 right away, even if the signs ease off.</p>
+<h2>Stroke: check FAST</h2>
+<ol class="steps"><li><b>Face:</b> is one side drooping, or the smile uneven?</li><li><b>Arms:</b> can they raise both, or does one drift down?</li><li><b>Speech:</b> is it slurred, odd or confused?</li><li><b>Time:</b> call 9-1-1 now, and note when it started.</li></ol>
+<p>Help them rest in a comfortable position. Send for an AED.</p>
+<h2>Heart attack</h2>
+<p>Common signs are chest pressure or pain, pain in the arm, jaw, neck or back, trouble breathing, sweating and nausea.</p>
+<ol class="steps"><li><b>Call 9-1-1</b> and send for an AED.</li><li>Have them sit or lie still and loosen tight clothing.</li><li>An adult who isn't allergic to ASA (Aspirin), and hasn't been told to avoid it, can <b>chew 1 regular or 2 low-dose tablets</b>.</li><li>If they stop responding and breathing normally, start CPR.</li></ol>
+<div class="no"><h3>Don't</h3><ul><li>Don't swap in ibuprofen or acetaminophen. They don't do the same job.</li><li>Don't give ASA for a stroke.</li></ul></div>
+<a class="go" href="#cpr">Go to CPR</a>
+<p class="src">Source: Canadian Red Cross First Aid &amp; CPR guide (2025). The list of heart attack signs and the last "don't" are general first aid knowledge.</p></article>
+
+<article class="view hot" id="allergy" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Allergic reaction or asthma</h1>
+<h2>Severe allergic reaction</h2>
+<p class="lead">Suspect it when two or more are affected: skin, breathing, stomach, alertness.</p>
+<ol class="steps"><li><b>Use the epinephrine auto-injector now.</b> Take off the safety cap, press the tip firmly into the outer thigh until it clicks, and hold for 5 to 10 seconds. Follow the label if it differs.</li><li><b>Call 9-1-1</b> and send for an AED.</li><li>Rub the spot for 30 seconds.</li><li>No better in 5 minutes? Give a second dose if you have one.</li><li>Keep them resting until help arrives, even if they feel better.</li></ol>
+<h2>Asthma attack</h2>
+<ol class="steps"><li>Move them away from smoke, dust or whatever set it off.</li><li>Help them use their quick-relief inhaler: shake it, breathe out, seal lips, press once during one slow breath in, and hold.</li><li>With a spacer, take slow deep breaths and hold each one a few seconds.</li><li><b>Call 9-1-1</b> if they are struggling to breathe or the inhaler isn't helping.</li></ol>
+<p class="src">Source: Canadian Red Cross First Aid &amp; CPR guide (2025).</p></article>
+
+<article class="view hot" id="burns" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Burns</h1>
+<p class="lead">Cool water for at least 10 minutes. Not ice.</p>
+<a class="go" href="#timer">Start a 10 minute timer</a>
+<ol class="steps"><li>Get them away from the heat.</li><li><b>Cool the burn</b> with cool, clean water for at least 10 minutes.</li><li>Take off jewellery and clothing near it. Leave anything stuck to the skin.</li><li>Cover loosely with a dry, sterile dressing.</li><li>If the burn is large, watch for chilling, especially in a child.</li></ol>
+<h2>Call 9-1-1 for</h2>
+<ul><li>Burns to the face, neck, hands or genitals</li><li>Large blistered areas, or burns through the full skin</li><li>Any chemical, electrical or explosion burn</li></ul>
+<h2>Chemical</h2><p>Protect your own hands and eyes. Brush off dry powder, take off affected clothing, then flush with cool running water for at least 15 minutes.</p>
+<h2>Electrical</h2><p>Don't touch them until the power is off. Watch their breathing closely. Look for two burns, where the current went in and out.</p>
+<div class="no"><h3>Don't</h3><ul><li>Don't use ice, butter or creams.</li><li>Don't pop blisters.</li></ul></div>
+<p class="src">Source: Canadian Red Cross First Aid &amp; CPR guide (2025). The butter, cream and blister cautions are general first aid knowledge.</p></article>
+
+<article class="view hot" id="poison" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Poisoning or overdose</h1>
+<p class="lead">Unresponsive, having a seizure or struggling to breathe: 9-1-1. Otherwise call the poison centre at <b>1-844-764-7669</b> (1-844-POISON-X), any time. In Quebec, 1-800-463-5060.</p>
+<ul><li><b>Swallowed:</b> keep the container and read them the label. Tell them how much and when.</li><li><b>Breathed in:</b> get to fresh air, but don't walk into the danger yourself.</li><li><b>On skin:</b> brush off powder, remove clothing, and flush with running water for at least 15 minutes.</li></ul>
+<div class="no"><h3>Don't</h3><ul><li>Don't make them vomit unless the poison centre or 9-1-1 tells you to.</li></ul></div>
+<h2>Possible opioid overdose</h2>
+<ol class="steps"><li><b>Call 9-1-1.</b></li><li>Not breathing normally: start CPR, then give naloxone and keep going.</li><li>Breathing normally but won't wake: give naloxone and roll them onto their side.</li><li>No better in 2 to 5 minutes: give another dose.</li></ol>
+<a class="go" href="#cpr">Go to CPR</a>
+<p class="src">Sources: Canadian Red Cross First Aid &amp; CPR guide (2025); Health Canada; Parachute Canada.</p></article>
+
+<article class="view hot" id="seizure" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Seizure or low blood sugar</h1>
+<h2>Seizure</h2>
+<ol class="steps"><li>Move hard objects away and put something soft under the head.</li><li>Time it.</li><li>When it stops, roll them onto their side and check breathing. They may be sleepy or confused for up to 20 minutes.</li><li><b>Call 9-1-1</b> if it lasts more than a few minutes, happens again, they don't wake, or you don't know their history.</li></ol>
+<div class="no"><h3>Don't</h3><ul><li>Don't hold them down.</li><li>Don't put anything in their mouth.</li></ul></div>
+<h2>Low blood sugar in someone with diabetes</h2>
+<ol class="steps"><li>If they are awake and can swallow, give sugar: glucose tablets first, then chewable candy, juice, fruit strips or milk.</li><li>No better in 10 minutes: <b>call 9-1-1</b> and give more sugar if it's safe.</li><li>Not fully awake, or having a seizure: <b>call 9-1-1</b> and give nothing by mouth.</li></ol>
+<div class="no"><h3>Don't</h3><ul><li>Don't give insulin.</li></ul></div>
+<p class="src">Source: Canadian Red Cross First Aid &amp; CPR guide (2025). "Nothing in the mouth" during a seizure is general first aid knowledge.</p></article>
+
+<article class="view hot" id="co" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Carbon monoxide</h1>
+<p class="lead">You can't see it, smell it or taste it. It feels like the flu without a fever: headache, dizziness, nausea.</p>
+<ol class="steps"><li><b>Get everyone outside now</b>, pets included.</li><li>Don't stop to look for the source.</li><li><b>Call 9-1-1</b> from outside.</li><li>Stay out until a professional says it's safe.</li></ol>
+<h2>Never run these indoors, in a garage, shed or tent</h2>
+<ul><li>Camp stoves, barbecues and charcoal</li><li>Generators. Keep them at least 6 metres from any building, exhaust pointed away from doors and windows</li><li>Kerosene, propane or oil heaters and lamps, unless they are made for indoor use</li><li>A car, even with the garage door open</li></ul>
+<p>Don't heat a room with a gas stove or oven. After heavy snow, clear the outside vents for the furnace, dryer and fireplace.</p>
+<p>Keep a battery-backed alarm in the hallway outside the bedrooms, and test it regularly.</p>
+<p class="src">Sources: Health Canada; Government of Ontario; City of Winnipeg (symptoms).</p></article>
+
+<article class="view" id="outage" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Power is out</h1>
+<ol class="steps"><li>Check your panel, then see if the neighbours are out too.</li><li>Report it to your utility.</li><li><b>Unplug appliances and electronics</b>, but leave the fridge and freezer plugged in. Leave one light on inside and one outside so you'll know when it's back.</li><li>Turn heating or cooling down to the minimum.</li><li><b>Keep the fridge and freezer shut.</b> Start the food clock.</li><li>Fill the bathtub so you can flush toilets, in case the water stops.</li><li>Turn on a battery or crank radio for local news.</li><li>Check on neighbours who might need help.</li></ol>
+<a class="go" href="#clock">Start the food clock</a>
+<h2>Light and phones</h2>
+<ul><li>Use flashlights before candles. If you burn a candle, use a deep, sturdy holder and never leave it.</li><li>Keep calls short and for urgent things. Texts often get through when calls don't.</li><li>Dim this screen and use low power mode. Charge from a power bank, not from an idling car in a garage.</li></ul>
+<h2>Plan early if someone relies on power</h2>
+<p>Medical equipment, refrigerated medicine and elevators all need a backup plan. Call the pharmacist about medicine that has warmed up.</p>
+<h2>If the house gets too cold or too hot</h2>
+<p>Go somewhere else while travel is still safe.</p>
+<p class="src">Sources: Government of Ontario; Get Prepared (Public Safety Canada); Canadian Red Cross. Phone and battery tips are general advice.</p></article>
+
+<article class="view" id="warm" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Staying warm</h1>
+<p class="lead">Heat people, not the whole house.</p>
+<ul><li>Gather everyone in one small room, away from outside walls if you can. Close doors and hang blankets over windows and gaps.</li><li>Wear layers and a hat, and stay dry. Share blankets and sleeping bags.</li><li>Eat, and keep having warm drinks.</li><li>Move around gently now and then, but don't work up a sweat.</li><li>Check babies and older adults often. They lose heat faster and may not say so.</li></ul>
+<h2>Heating safely</h2>
+<ul><li>Use only heaters made for indoor use, away from bedding and curtains. A vented gas fireplace or wood stove is fine if the chimney is clear.</li><li>Never use a camp stove, barbecue, generator, gas oven or stovetop for heat.</li><li>Keep a working carbon monoxide alarm near where people sleep.</li></ul>
+<h2>Water pipes</h2>
+<p>If the house may freeze, turn off the hot water tank and the main water valve, then drain the system by opening the taps, starting at the top floor and finishing at the lowest. Flush the toilets.</p>
+<a class="go" href="#cold">Signs of hypothermia</a><a class="go" href="#co">Carbon monoxide</a>
+<p class="src">Sources: Government of Ontario, Health Canada and Get Prepared for heating safety and draining pipes. One-room and layering tips, and the order for draining, are general advice.</p></article>
+
+<article class="view" id="food" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Food</h1>
+<style>.bars{margin:18px 0 8px}.bars div{margin-bottom:10px}.bars i{display:block;height:24px;border-radius:8px;background:var(--deep)}.bars span{display:flex;justify-content:space-between;font-weight:600;margin-bottom:4px}</style>
+<p class="lead">With the doors kept shut, food stays safe for about this long.</p>
+<div class="bars"><div><span>Fridge <b>4 hours</b></span><i style="width:8.33%"></i></div><div><span>Freezer, half full <b>24 hours</b></span><i style="width:50%"></i></div><div><span>Freezer, full <b>48 hours</b></span><i style="width:100%"></i></div></div>
+<a class="go" href="#clock">Start the food clock</a>
+<h2>Throw out</h2>
+<ul><li>Meat, fish, eggs, dairy, leftovers and cut fruit or vegetables from a fridge that has been off more than 4 hours</li><li>Anything that has sat at room temperature for 2 hours or more</li><li>Anything with an odd colour or smell. Food can also be unsafe and look fine, so don't taste it to check</li><li>Cans or jars that are swollen, leaking or badly dented</li><li>Food touched by floodwater or chemicals</li></ul>
+<h2>Safe to refreeze</h2>
+<p>Food that still has ice crystals, or still feels fridge cold (4°C or lower).</p>
+<h2>Making it last</h2>
+<ul><li>Eat fridge food first, then freezer, then the cupboard.</li><li>Move cold food into a cooler with ice if the outage will be long.</li><li>Health Canada says not to store frozen food outside in winter, because sun can thaw it and animals can get at it. Ontario's advice is looser on this. A closed cooler in an unheated, shaded spot is the safer middle, with a thermometer in it.</li></ul>
+<p class="src">Sources: Health Canada; City of Toronto; Government of Ontario; CDC. The cooler suggestion is ours.</p></article>
+
+<article class="view" id="water" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Safe water</h1>
+<p class="lead">Use bottled water first. If you can't, boil it. Bleach is the backup.</p>
+<h2>Boil</h2>
+<ol class="steps"><li>If it's cloudy, let it settle and pour it through a clean cloth.</li><li>Bring it to a <b>full rolling boil for 1 minute</b>. Above 2,000 metres, boil for 2 minutes.</li><li>Let it cool, and store it in a clean, covered container.</li></ol>
+<h2>Bleach, if you can't boil</h2>
+<p>Use plain, unscented household bleach, about 5% (the label may say 5.25% sodium hypochlorite). Never scented, colour-safe or with added cleaner.</p>
+<table><thead><tr><th>Water</th><th>Clear</th><th>Cloudy</th></tr></thead><tbody><tr><th>1 litre</th><td>2 drops</td><td>4 drops</td></tr><tr><th>4 litres</th><td>8 drops</td><td>16 drops</td></tr></tbody></table>
+<p>Stir and wait <b>30 minutes</b>. It should smell faintly of chlorine. Leave very cold water several hours.</p>
+<a class="go" href="#calc">Water calculator</a><a class="go" href="#timer">Start a 30 minute timer</a>
+<h2>How much</h2><p>2 litres a person a day for drinking, plus 2 more for cooking and washing.</p>
+<div class="no"><h3>Don't</h3><ul><li>Don't rely on boiling or bleach if the water may contain fuel or chemicals. Neither removes them.</li><li>Don't use unsafe water for brushing teeth, ice, dishes, baby formula or pets.</li></ul></div>
+<h2>Cleaning surfaces</h2><p>Mix 5 mL (1 teaspoon) of bleach into 750 mL (3 cups) of water. Wipe or spray, wait a few minutes, rinse and air dry. Never mix bleach with other cleaners.</p>
+<p class="src">Sources: Health Canada; HealthLink BC; MyHealth Alberta; CDC.</p></article>
+
+<article class="view" id="lines" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Power lines and generators</h1>
+<h2>Downed lines</h2>
+<ul><li>Stay at least <b>10 metres</b> away. That's about a school bus length. Treat every line as live, even days later.</li><li>Call 9-1-1 or the utility.</li></ul>
+<h2>A line falls on your vehicle</h2>
+<ol class="steps"><li><b>Stay inside</b> and call for help.</li><li>If you must get out because of fire, jump clear and land with both feet together. Don't touch the car and the ground at the same time.</li><li>Shuffle away without lifting your feet, at least 10 metres.</li></ol>
+<h2>Generators</h2>
+<ul><li>Outside only, at least 6 metres from buildings, exhaust pointed away.</li><li><b>Never plug one into a wall outlet.</b> It can kill the crews fixing the lines. House wiring needs a transfer switch put in by an electrician.</li><li>Plug appliances straight into the generator.</li><li>Let it cool before refuelling.</li></ul>
+<p class="src">Sources: Government of Ontario; Health Canada; Get Prepared (Public Safety Canada). The refuelling and bus-length notes are general knowledge.</p></article>
+
+<article class="view" id="digital" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Internet or banks down</h1>
+<h2>During</h2>
+<ul><li>If a payment fails, <b>don't keep retrying</b>. Write down the details and check later through the bank's official channel.</li><li>Use cash in small bills. Have more than one way to pay.</li><li>Agree on set check-in times, and a place to meet if phones are out.</li><li>Get news from official sources and local radio. Check before you share.</li><li>Leave security on: device locks, two-step sign-in and encryption.</li></ul>
+<h2>Watch for scams</h2>
+<ul><li>Be wary of surprise calls, texts, videos or emails claiming to be the government, a bank, a utility or family.</li><li>Never give out passwords, banking details or sign-in codes.</li><li>Agree on a family safe word for urgent requests for money.</li></ul>
+<h2>Keep on paper</h2>
+<ul><li>Phone numbers, including one contact out of the area</li><li>Medical information, insurance and utility account details</li><li>Bank and card contacts, a recent statement and a local map</li></ul>
+<h2>Afterward</h2>
+<p>Check that payments went through once, look over your accounts for a few weeks, and change passwords if anything looks off. Report fraud to your bank, the police and the Canadian Anti-Fraud Centre.</p>
+<p class="src">Source: Canadian Centre for Cyber Security, digital disruption checklist (December 2026).</p></article>
+
+<article class="view" id="leaving" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Leaving home</h1>
+<p class="lead">If officials tell you to go, go. Use the route they give.</p>
+<ol class="steps"><li>Take your kit, medicine, wallet, ID for everyone and key documents.</li><li>Take a phone, charger and power bank.</li><li><b>Take pets</b>, with food and medicine. Some shelters don't allow them, so have another place in mind.</li><li>Shut off water and electricity only if officials say to. <b>Leave the gas on</b> unless told otherwise.</li><li>Lock up. Leave a note saying when you left and where you're going.</li><li>Tell your out-of-area contact, and again when you're safe.</li><li>Stay away until you're told it's safe to return.</li></ol>
+<p class="src">Source: Your Emergency Preparedness Guide (Public Safety Canada).</p></article>
+
+<article class="view" id="back" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Power is back</h1>
+<ol class="steps"><li>Wait 10 to 15 minutes.</li><li>Turn things on one at a time. Heat first in winter, then fridge and freezer.</li><li>If you drained the pipes, make sure the hot water tank is full before you turn it on.</li><li>Sort the fridge and freezer. When in doubt, throw it out.</li><li>If you smell burning or see damage, switch that circuit off and call an electrician.</li><li>Restock your kit and recharge power banks.</li></ol>
+<a class="go" href="#food">What food to keep</a>
+<p class="src">Sources: Government of Ontario; Health Canada. The restocking tip is ours.</p></article>
+
+<article class="view" id="kit" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>72-hour kit</h1>
+<style>.chk{list-style:none;padding:0!important}.chk label{display:flex;gap:14px;align-items:center;min-height:50px;border-bottom:1px solid var(--line);font-size:18px}.chk input{width:26px;height:26px;flex:none;accent-color:#0f4a50}.chk li{margin:0}</style>
+<p class="lead">Ticks are saved on this device. <span id="kitn"></span></p>
+<h2>Basics</h2><ul class="chk">
+<li><label><input type="checkbox" id="k1">Drinking water, 2 litres a person a day</label></li>
+<li><label><input type="checkbox" id="k2">Food that won't spoil</label></li>
+<li><label><input type="checkbox" id="k3">Manual can opener</label></li>
+<li><label><input type="checkbox" id="k4">Flashlight and spare batteries</label></li>
+<li><label><input type="checkbox" id="k5">Battery or crank radio</label></li>
+<li><label><input type="checkbox" id="k6">First aid kit</label></li>
+<li><label><input type="checkbox" id="k7">Medicine, formula or special supplies</label></li>
+<li><label><input type="checkbox" id="k8">Cash in small bills and change</label></li>
+<li><label><input type="checkbox" id="k9">Spare house and car keys</label></li>
+<li><label><input type="checkbox" id="k10">Emergency plan and phone numbers on paper</label></li></ul>
+<h2>Worth adding</h2><ul class="chk">
+<li><label><input type="checkbox" id="k11">2 more litres a person a day for cooking and washing</label></li>
+<li><label><input type="checkbox" id="k12">Charged power bank and cables</label></li>
+<li><label><input type="checkbox" id="k13">Blankets or sleeping bags, warm clothes</label></li>
+<li><label><input type="checkbox" id="k14">Candles in deep holders, matches or lighter</label></li>
+<li><label><input type="checkbox" id="k15">Water purifying tablets or plain bleach</label></li>
+<li><label><input type="checkbox" id="k16">Toilet paper, garbage bags, hand sanitizer</label></li>
+<li><label><input type="checkbox" id="k17">Whistle, duct tape and basic tools</label></li>
+<li><label><input type="checkbox" id="k18">Pet food and medicine</label></li>
+<li><label><input type="checkbox" id="k19">Deck of cards, paper and pencils</label></li></ul>
+<p>Replace food, water, batteries and medicine at least once a year.</p>
+<p class="src">Source: Get Prepared (Public Safety Canada). The deck of cards is ours.</p></article>
+
+<article class="view" id="cold" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Hypothermia and frostbite</h1>
+<h2>Hypothermia</h2>
+<p class="lead">Shivering, clumsy hands, slurred speech, confusion, sleepiness. If shivering stops but they are still cold, it's getting worse.</p>
+<ol class="steps"><li><b>Call 9-1-1</b> if they are confused, drowsy, clumsy or not improving.</li><li>Move them somewhere warm, gently. Keep them lying flat.</li><li>Swap wet clothes for dry ones. Wrap them, head included, and insulate them from the ground.</li><li>Warm the chest and upper body first, with blankets, skin contact or wrapped warm packs.</li><li>Only if they are fully alert, give high-calorie food and warm, sweet drinks.</li><li>No standing or walking for at least 30 minutes.</li><li>Unresponsive: check for breathing for a full 60 seconds. If there's none, start CPR.</li></ol>
+<h2>Frostbite</h2>
+<p>Skin turns pale, white, grey or waxy. It feels hard and goes numb.</p>
+<ol class="steps"><li>Get to shelter. Take off wet clothing, rings and anything tight.</li><li>Warm it in <b>warm, not hot</b> water, or against skin such as an armpit. Do this only if it won't freeze again.</li><li>Cover loosely with dry gauze, and put some between fingers or toes.</li><li>Get medical care.</li></ol>
+<div class="no"><h3>Don't</h3><ul><li>Don't rub the skin, and never with snow.</li><li>Don't use a heating pad, stove, fire or heat lamp on numb skin.</li><li>Don't walk on frostbitten feet if you can avoid it.</li><li>Don't break blisters.</li><li>Don't shake or handle a very cold person roughly.</li></ul></div>
+<p class="src">Sources: Canadian Red Cross First Aid &amp; CPR guide (2025); City of Toronto. The note on shivering stopping is general first aid knowledge.</p></article>
+
+<article class="view" id="heat" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Heat stroke</h1>
+<p class="lead">Very hot skin with confusion, a severe headache, a seizure or passing out is an emergency.</p>
+<ol class="steps"><li><b>Call 9-1-1</b> and send for an AED.</li><li>Move them to shade or a cool room. Loosen clothing.</li><li><b>Cool them fast.</b> Soak clothes or towels in cool water and fan them. Put their forearms in cool water. Use ice packs on the armpits and chest.</li><li>Give a cool drink only if they are fully alert.</li></ol>
+<p>Heavy sweating, cramps, headache and dizziness come earlier. Rest, shade, cool cloths and sips of water at that point can prevent heat stroke.</p>
+<p class="src">Source: Canadian Red Cross First Aid &amp; CPR guide (2025). The early signs are general first aid knowledge.</p></article>
+
+<article class="view" id="bones" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Broken bones and head injury</h1>
+<h2>Bone, joint or muscle</h2>
+<ol class="steps"><li>Rest it. Keep it still in the position you found it.</li><li>Take off rings, watches and anything tight below the injury.</li><li>Cool it 20 minutes in each hour, with a cloth between ice and skin.</li><li>To splint, pad something stiff that reaches past the joints above and below. Tie it snugly.</li><li>Check skin colour and warmth below the injury before and after. If it turns cold or blue, loosen the splint.</li><li>Raise it if that doesn't hurt more.</li></ol>
+<p><b>Call 9-1-1</b> for a thigh or pelvis injury, bone through the skin, numb, pale or cold skin below the injury, or if you can't move them safely.</p>
+<h2>Head, neck or back</h2>
+<ol class="steps"><li>After a big fall, hard blow or diving accident, <b>call 9-1-1</b> and tell them not to move.</li><li>Hold the head still in the position you found it if they can't.</li></ol>
+<p>After a milder knock, stop all activity and see a health care provider soon. <b>Call 9-1-1</b> for repeated vomiting, confusion, passing out, a seizure, vision changes, weakness, tingling or a headache that keeps getting worse.</p>
+<p class="src">Source: Canadian Red Cross First Aid &amp; CPR guide (2025).</p></article>
+
+<article class="view" id="cuts" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Cuts and nosebleeds</h1>
+<h2>Cuts and scrapes</h2>
+<ol class="steps"><li>Wash your hands.</li><li>Press with a clean cloth until the bleeding stops.</li><li>Rinse under clean running water for 5 minutes. Use bottled or boiled and cooled water if the tap isn't safe.</li><li>Cover with a clean bandage. Loosen it if fingers or toes go cold or numb.</li></ol>
+<p>See someone if it's deep, gaping, dirty or a bite. Over the next days, redness, swelling or discharge can mean infection. Spreading redness, red streaks or fever needs care quickly.</p>
+<h2>Nosebleed</h2>
+<ol class="steps"><li>Sit with the head tilted slightly <b>forward</b>.</li><li>Pinch the soft part of the nose for <b>10 to 15 minutes</b> without letting go to check.</li><li>Still bleeding after 15 minutes: call 9-1-1.</li></ol>
+<a class="go" href="#bleeding">Heavy bleeding</a>
+<p class="src">Source: Canadian Red Cross First Aid &amp; CPR guide (2025). Bites, red streaks and fever are general first aid knowledge.</p></article>
+
+<article class="view" id="numbers" data-tab="numbers">
+<h1>Numbers to call</h1>
+<style>.nums div{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-bottom:1px solid var(--line);padding:14px 0;flex-wrap:wrap}.nums b{font-size:26px;white-space:nowrap}.nums span{flex:1 1 230px;font-size:18px}</style>
+<div class="nums">
+<div><span><b style="font-size:20px;white-space:normal">Police, fire, ambulance</b></span><b style="color:var(--redtx)">9-1-1</b></div>
+<div><span>Poison centre, any time (Quebec: 1-800-463-5060)</span><b>1-844-764-7669</b></div>
+<div><span>Suicide crisis helpline, call or text</span><b>9-8-8</b></div>
+<div><span>Health advice from a nurse, most provinces</span><b>8-1-1</b></div>
+<div><span>Local services: shelter, food, warming centres</span><b>2-1-1</b></div>
+<div><span>Ontario road conditions</span><b>5-1-1</b></div>
+<div><span>Canadian Anti-Fraud Centre</span><b>1-888-495-8501</b></div>
+<div><span>Canadian Centre for Cyber Security</span><b>1-833-292-3788</b></div>
+<div><span>Government of Canada information</span><b>1-800-622-6232</b></div>
+</div>
+<h2>If a call won't go through</h2>
+<ul><li>Keep trying 9-1-1. A cell phone may connect through another company's network even when yours is down.</li><li>Try a corded landline, or a neighbour's phone on another provider.</li><li>Send someone to the nearest fire station, police station or hospital.</li></ul>
+<h2>If lost or trapped</h2><p>Three of anything is a call for help: whistle blasts, flashes or bangs. Stay put if you can do so safely.</p>
+<p class="src">Sources: Health Canada; Canadian Anti-Fraud Centre and Cyber Centre numbers as listed December 2026. Short codes and call tips are general knowledge, so test the non-emergency ones before you need them.</p></article>
+
+<article class="view" id="about" data-tab="home"><a class="up" href="#home">Back to guide</a>
+<h1>Sources and limits</h1>
+<p class="lead">This is a reference, not medical advice or first aid training. A course from the Red Cross or St. John Ambulance is the best thing you can add to it.</p>
+<p>Claude wrote the pages in plain words from the sources below on December 29, 2026. No medical professional has reviewed them. Guidance changes, so compare it with the originals once a year.</p>
+<ul>
+<li><a href="https://cdn.redcross.ca/prodmedia/crc/azure/documents/first-aid-program-2025/fa_cpr_learner_guide_en.pdf">Canadian Red Cross, First Aid &amp; CPR guide (2025)</a>. Free PDF, worth saving beside this.</li>
+<li><a href="https://www.canada.ca/en/health-canada/services/food-drinking-water-safe-emergency.html">Health Canada, food and drinking water in an emergency</a></li>
+<li><a href="https://www.canada.ca/en/health-canada/services/air-quality/pollutants/carbon-monoxide/preventing-exposure.html">Health Canada, carbon monoxide</a></li>
+<li><a href="https://ontario.ca/poweroutages">Government of Ontario, power outages</a></li>
+<li><a href="https://www.getprepared.gc.ca/cnt/rsrcs/pblctns/yprprdnssgd/">Public Safety Canada, Your Emergency Preparedness Guide</a></li>
+<li><a href="https://cyber.gc.ca/en/guidance/digital-disruption-checklist">Canadian Centre for Cyber Security, digital disruption checklist</a></li>
+<li><a href="https://www.healthlinkbc.ca/healthlinkbc-files/disinfecting-drinking-water">HealthLink BC, disinfecting drinking water</a></li>
+<li><a href="https://www.toronto.ca/community-people/health-wellness-care/health-programs-advice/staying-healthy-in-cold-weather/cold-related-injuries-illnesses/">City of Toronto, cold-related injuries</a></li>
+</ul>
+<p>Not covered: medicine doses, childbirth, tornadoes, earthquakes, floods and wildfires.</p></article>
+
+
+<style>
+.tool{max-width:800px;margin:0 auto;padding:22px max(4vw,16px) 56px}
+.panel{background:var(--ice);border-radius:18px;padding:18px;margin:14px 0}
+.f{display:grid;gap:6px;font-weight:600}.f input,.f select{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:6px 12px;font-size:18px;width:100%}
+.fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.big{font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+</style>
+<section class="view" id="tools" data-tab="tools"><div class="wrap pad"><h1 style="margin-top:26px">Tools</h1><p style="margin-top:8px">All of these run on the device with no signal.</p><div class="tiles">
+<a href="#pacer">CPR beat<small>Counts 30 pushes and 2 breaths</small></a><a href="#clock">Food clock<small>When the fridge and freezer run out</small></a><a href="#calc">Water calculator<small>How much, and bleach drops</small></a><a href="#timer">Timers<small>Burn, bleach, flush, boil</small></a><a href="#lamp">Screen light<small>White, red or SOS</small></a><a href="#kit">72-hour kit<small>Tick-off list</small></a></div></div></section>
+
+<section class="view tool" id="pacer" data-tab="tools"><a class="up" href="#cpr">CPR steps</a><h1>CPR beat</h1>
+<style>#beat{display:grid;place-items:center;width:min(300px,72vw);aspect-ratio:1;margin:20px auto;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:26px;font-weight:700;text-align:center;line-height:1.15}#beat b{display:block;font-size:92px;line-height:1}#beat.dn{transform:scale(.9)}#beat.br{background:#0f4a50}</style>
+<button id="beat">Tap to start</button>
+<div class="row" style="justify-content:center"><button class="btn" id="pm1" aria-pressed="true">30 and 2</button><button class="btn" id="pm2" aria-pressed="false">Hands only</button><button class="btn" id="psnd" aria-pressed="true">Sound</button></div>
+<p style="text-align:center;margin-top:16px" id="pmsg">Push on every beat, 110 a minute. Turn up the volume and turn off silent mode to hear it.</p></section>
+
+<section class="view tool" id="clock" data-tab="tools"><a class="up" href="#food">Food rules</a><h1>Food clock</h1>
+<style>#cbars>div{margin-top:16px}#cbars b{float:right}#cbars i{display:block;height:20px;border-radius:10px;background:var(--line);overflow:hidden;margin-top:6px}#cbars u{display:block;height:100%;background:var(--deep)}#cbars .out u{background:var(--red)}#cbars small{font-size:15px;color:var(--mut)}</style>
+<div class="panel"><label class="f" for="ct">When did the power go out?<input type="datetime-local" id="ct"></label><div class="row" style="margin-top:12px"><button class="btn main" id="cnow">It went out just now</button><button class="btn" id="cclr">Clear</button></div></div>
+<div id="cbars"></div><p style="margin-top:20px">These times assume the doors stay shut. A thermometer beats the clock: 4°C or lower is safe.</p></section>
+
+<section class="view tool" id="calc" data-tab="tools"><a class="up" href="#water">Safe water</a><h1>Water calculator</h1>
+<div class="panel"><h2 style="margin-top:0">How much to store</h2><div class="fs"><label class="f" for="wp">People<input id="wp" type="number" inputmode="numeric" min="1" max="50" value="4"></label><label class="f" for="wd">Days<input id="wd" type="number" inputmode="numeric" min="1" max="60" value="3"></label></div><p class="big" id="wo" style="margin:18px 0 4px"></p><p id="wo2" style="margin:0"></p></div>
+<div class="panel"><h2 style="margin-top:0">Bleach to add</h2><p>Plain, unscented household bleach of about 5% only.</p><div class="fs"><label class="f" for="bl">Litres of water<input id="bl" type="number" inputmode="decimal" min="0.5" max="100" step="0.5" value="4"></label><label class="f" for="bc">Water looks<select id="bc"><option value="2">Clear</option><option value="4">Cloudy</option></select></label></div><p class="big" id="bo" style="margin:18px 0 4px"></p><p style="margin:0">Stir, wait 30 minutes, then check for a faint chlorine smell.</p></div></section>
+
+<section class="view tool" id="timer" data-tab="tools"><a class="up" href="#tools">Tools</a><h1>Timers</h1>
+<div class="panel" style="text-align:center"><p class="big" id="tt" style="font-size:72px;margin:6px 0">10:00</p><p id="tl" aria-live="polite" style="font-weight:600">Cool a burn</p><div class="row" style="justify-content:center"><button class="btn main" id="tgo">Start</button><button class="btn" id="trs">Reset</button></div></div>
+<div class="row" id="tps"></div><p style="margin-top:18px">Keep this page open and the screen on, or the sound may not play.</p></section>
+
+<section class="view tool" id="lamp" data-tab="tools"><a class="up" href="#tools">Tools</a><h1>Screen light</h1><p style="margin-top:8px">Turn your brightness all the way up. Tap the screen to stop.</p><div class="row"><button class="btn main" data-lamp="#ffffff">White light</button><button class="btn" data-lamp="#ff2a1a">Red, easier on night eyes</button><button class="btn" data-lamp="sos">SOS flash</button></div><p style="margin-top:18px">Flashing can trigger seizures in some people. This uses a lot of battery, so a real flashlight is better.</p></section>
+<div id="lampo" hidden style="position:fixed;inset:0;z-index:99"></div>
+
+<style>
+.gt{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px;margin-top:16px}
+.gt a{display:block;border-radius:18px;background:var(--deep);color:#f1faf8;text-decoration:none;font-weight:700;font-size:20px;padding:0 0 14px;overflow:hidden}
+.gt a svg{display:block;width:100%;height:130px;background:var(--deep2);margin-bottom:12px}.gt a span{padding:0 16px}
+.game{max-width:760px;margin:0 auto;padding:12px max(3vw,10px) 40px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.game .top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}.game .top h1{font-size:28px;margin-right:auto}
+.game .top select{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 10px}
+.say{min-height:28px;margin:12px 0 0;font-weight:600;font-size:18px}
+@media(max-width:480px){.gt{grid-template-columns:1fr 1fr}.gt a{font-size:17px}.gt a svg{height:96px}.btn{padding:8px 13px}}
+</style>
+<section class="view" id="games" data-tab="games"><div class="wrap pad"><h1 style="margin-top:26px">Games</h1><p style="margin-top:8px">Every game except Pairs saves where you left off.</p><div class="gt">
+<a href="#sudoku"><svg viewBox="0 0 200 110" preserveAspectRatio="xMidYMid slice"><g fill="#f1faf8"><path d="M55 10h28v28H55zM86 10h28v28H86zM117 10h28v28h-28zM55 41h28v28H55zM117 41h28v28h-28zM55 72h28v28H55zM86 72h28v28H86zM117 72h28v28h-28z"/></g><path d="M86 41h28v28H86z" fill="#ffd34d"/><g font-family="system-ui" font-size="20" font-weight="700" text-anchor="middle" fill="#0b383d"><text x="69" y="31">5</text><text x="131" y="31">9</text><text x="100" y="62">7</text><text x="69" y="93">1</text><text x="131" y="62">3</text></g></svg><span>Sudoku</span></a>
+<a href="#solitaire"><svg viewBox="0 0 200 110" preserveAspectRatio="xMidYMid slice"><g transform="rotate(-10 80 60)"><rect x="56" y="18" width="50" height="72" rx="6" fill="#ffd34d"/></g><g transform="rotate(8 120 60)"><rect x="92" y="18" width="50" height="72" rx="6" fill="#fff"/><path d="M117 40c8-12 22 0 0 18-22-18-8-30 0-18z" fill="#c4211b"/></g></svg><span>Solitaire</span></a>
+<a href="#mines"><svg viewBox="0 0 200 110" preserveAspectRatio="xMidYMid slice"><g stroke="#f1faf8" stroke-width="7" stroke-linecap="round"><path d="M100 20v70M65 55h70M75 30l50 50M125 30L75 80"/></g><circle cx="100" cy="55" r="24" fill="#f1faf8"/><circle cx="92" cy="47" r="6" fill="#0b383d"/></svg><span>Minesweeper</span></a>
+<a href="#merge"><svg viewBox="0 0 200 110" preserveAspectRatio="xMidYMid slice"><rect x="38" y="30" width="54" height="54" rx="10" fill="#ffd34d"/><rect x="108" y="30" width="54" height="54" rx="10" fill="#f1faf8"/><g font-family="system-ui" font-size="26" font-weight="700" text-anchor="middle" fill="#0b383d"><text x="65" y="66">64</text><text x="135" y="66">64</text></g></svg><span>Number merge</span></a>
+<a href="#pairs"><svg viewBox="0 0 200 110" preserveAspectRatio="xMidYMid slice"><rect x="42" y="20" width="52" height="70" rx="8" fill="#f1faf8"/><rect x="106" y="20" width="52" height="70" rx="8" fill="#f1faf8"/><g fill="#c4211b"><path id="st" d="M68 36l5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z"/><path d="M132 36l5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z"/></g></svg><span>Pairs</span></a>
+<a href="#four"><svg viewBox="0 0 200 110" preserveAspectRatio="xMidYMid slice"><rect x="30" y="8" width="140" height="110" rx="10" fill="#3f8f90"/><g fill="#0b383d"><circle cx="52" cy="30" r="12"/><circle cx="84" cy="30" r="12"/><circle cx="116" cy="30" r="12"/></g><g fill="#ffd34d"><circle cx="148" cy="30" r="12"/><circle cx="116" cy="62" r="12"/><circle cx="84" cy="94" r="12"/></g><g fill="#c4211b"><circle cx="52" cy="62" r="12"/><circle cx="84" cy="62" r="12"/><circle cx="52" cy="94" r="12"/><circle cx="116" cy="94" r="12"/><circle cx="148" cy="94" r="12"/><circle cx="148" cy="62" r="12"/></g></svg><span>Four in a row</span></a>
+</div><h2>No battery needed</h2><div class="tiles"><a href="#paper">Card, paper and talking games<small>Ten games that need no screen</small></a></div></div></section>
+
+<section class="view game" id="sudoku" data-tab="games"><div class="top"><a class="up" href="#games">Games</a><h1>Sudoku</h1><select id="slv" aria-label="Level"><option value="42">Easy</option><option value="34">Medium</option><option value="28">Hard</option></select><button class="btn" id="snew">New</button></div>
+<style>
+#sg{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,560px,calc(100vh - 330px));min-width:min(100%,330px);margin:0 auto;border:3px solid var(--ink);background:var(--card)}
+#sg button{aspect-ratio:1;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;padding:0;font-size:clamp(18px,4.2vw,28px);font-weight:500;color:var(--ink);position:relative;line-height:1}
+#sg button:nth-child(3n){border-right:2px solid var(--ink)}#sg button:nth-child(9n){border-right:0}
+#sg button:nth-child(n+19):nth-child(-n+27),#sg button:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--ink)}#sg button:nth-child(n+73){border-bottom:0}
+#sg .gv{font-weight:800}#sg .us{color:#0a6a8f}:root[data-theme=dark] #sg .us{color:#7fd0f0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #sg .us{color:#7fd0f0}}
+#sg .pe{background:var(--ice)}#sg .sm{background:#bfe3dd;color:#0d2326}#sg .se{background:var(--lamp)!important;color:#0d2326!important}#sg .bad{color:var(--redtx)!important;text-decoration:underline wavy}
+#sg small{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;font-size:clamp(9px,1.6vw,13px);font-weight:600;color:var(--mut);line-height:1}#sg .se small{color:#0d2326}
+#sp{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;max-width:560px;margin:14px auto 10px}#sp button{min-height:54px;border-radius:12px;border:0;background:var(--deep);color:#f1faf8;font-size:26px;font-weight:700;padding:0}#sp .dn{opacity:.3}
+</style><div id="sg"></div><div id="sp"></div><div class="row" style="justify-content:center"><button class="btn" id="snt" aria-pressed="false">Notes</button><button class="btn" id="ser">Erase</button><button class="btn" id="sun">Undo</button><button class="btn" id="shi">Hint</button><button class="btn" id="sck" aria-pressed="true">Show mistakes</button></div><p class="say" id="ssay" aria-live="polite" style="text-align:center"></p></section>
+
+<section class="view game" id="solitaire" data-tab="games"><div class="top"><a class="up" href="#games">Games</a><h1>Solitaire</h1><select id="kdr" aria-label="Cards to draw"><option value="1">Draw 1</option><option value="3">Draw 3</option></select><button class="btn" id="kun">Undo</button><button class="btn" id="knew">New</button></div>
+<style>
+#kb{background:#0f4a50;border-radius:16px;padding:12px;min-height:min(70vh,640px)}
+.kr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--kg,8px)}
+.kp{min-height:var(--ch);position:relative;border-radius:8px;box-shadow:inset 0 0 0 2px #ffffff40}
+.kp.t{box-shadow:none;padding-bottom:20px}.kp.t:empty{box-shadow:inset 0 0 0 2px #ffffff40;height:var(--ch);padding:0}
+.kp>em{position:absolute;inset:0;height:var(--ch);display:grid;place-items:center;font-style:normal;color:#ffffff70;font-size:calc(var(--ch)*.32)}
+.c{position:relative;height:var(--ch);border-radius:8px;background:#fff;color:#12262a;border:1px solid #9dbab7;touch-action:none;cursor:pointer;overflow:hidden;font-weight:700;line-height:1}
+.c.r{color:#c4211b}.c.b{background:repeating-linear-gradient(45deg,#2f7678 0 6px,#3f8f90 6px 12px);border:3px solid #f1faf8}
+.c span{position:absolute;left:8%;top:4%;font-size:calc(var(--ch)*.2);white-space:nowrap;letter-spacing:-.02em}.c i{position:absolute;right:8%;bottom:4%;font-style:normal;font-size:calc(var(--ch)*.42)}
+.t .c+.c{margin-top:calc(var(--ch)*-.74)}.t .c.b+.c{margin-top:calc(var(--ch)*-.86)}
+.w .c{position:absolute;inset:0}.kg{position:fixed;z-index:60;pointer-events:none;opacity:.95}.kg .c+.c{margin-top:calc(var(--ch)*-.74)}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.c.nope{animation:sh .18s 2}
+</style><div id="kb"></div><p class="say" id="ksay" aria-live="polite"></p><div class="row"><button class="btn main" id="kfin" hidden>Finish for me</button></div><p>Tap a card to send it to the best spot, or drag it where you want. Not every deal can be won.</p></section>
+
+<section class="view game" id="mines" data-tab="games"><div class="top"><a class="up" href="#games">Games</a><h1>Minesweeper</h1><select id="msz" aria-label="Board size"><option value="0">Small</option><option value="1">Medium</option><option value="2">Large</option></select><button class="btn" id="mfl" aria-pressed="false">Flag mode</button><button class="btn" id="mnew">New</button></div>
+<style>#mw{overflow-x:auto}#mg{display:grid;gap:2px;margin:0 auto}#mg button{aspect-ratio:1;border:0;border-radius:5px;padding:0;background:#3f8f90;color:#fff;font-weight:800;font-size:clamp(15px,2.6vw,22px);line-height:1;display:grid;place-items:center}#mg .o{background:var(--ice);color:var(--ink)}#mg .x{background:var(--red);color:#fff}#mg svg{width:62%;height:62%}
+#mg .n1{color:#0a6a8f}#mg .n2{color:#1c7a3d}#mg .n3{color:#c4211b}#mg .n4{color:#6b3fa0}#mg .n5{color:#8f4a00}
+:root[data-theme=dark] #mg .n1{color:#7fd0f0}:root[data-theme=dark] #mg .n2{color:#86dba0}:root[data-theme=dark] #mg .n3{color:#ff9a90}:root[data-theme=dark] #mg .n4{color:#cdb0f5}:root[data-theme=dark] #mg .n5{color:#ffc27a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #mg .n1{color:#7fd0f0}:root:not([data-theme=light]) #mg .n2{color:#86dba0}:root:not([data-theme=light]) #mg .n3{color:#ff9a90}:root:not([data-theme=light]) #mg .n4{color:#cdb0f5}:root:not([data-theme=light]) #mg .n5{color:#ffc27a}}</style>
+<div id="mw"><div id="mg"></div></div><p class="say" id="msay" aria-live="polite"></p><p>Tap to open. Press and hold to flag. Tap an open number to clear around it once its flags are set.</p></section>
+
+<section class="view game" id="merge" data-tab="games"><div class="top"><a class="up" href="#games">Games</a><h1>Number merge</h1><button class="btn" id="gun">Undo</button><button class="btn" id="gnew">New</button></div>
+<style>#gg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(100%,520px,calc(100vh - 330px));min-width:min(100%,300px);margin:0 auto;padding:10px;background:#0f4a50;border-radius:18px;touch-action:none}#gg div{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:clamp(24px,6.5vw,46px);background:#ffffff1f;color:#0d2326}#gg .l{font-size:clamp(18px,4.8vw,34px)}@keyframes pop{0%{transform:scale(.7)}}#gg .p{animation:pop .14s}
+#ga{display:grid;grid-template-columns:repeat(4,64px);gap:10px;justify-content:center;margin-top:14px}#ga button{min-height:54px;border-radius:12px;border:0;background:var(--deep);display:grid;place-items:center}#ga svg{width:26px}</style>
+<div id="gg" tabindex="0" aria-label="Number merge board"></div><div id="ga"></div><p class="say" id="gsay" aria-live="polite" style="text-align:center"></p><p style="text-align:center">Swipe to slide every tile. Matching numbers join. Aim for 2048.</p></section>
+
+<section class="view game" id="pairs" data-tab="games"><div class="top"><a class="up" href="#games">Games</a><h1>Pairs</h1><select id="psz" aria-label="Number of cards"><option value="6">12 cards</option><option value="8">16 cards</option><option value="12">24 cards</option></select><select id="ppl" aria-label="Players"><option value="1">1 player</option><option value="2">2 players</option></select><button class="btn" id="pnew">New</button></div>
+<style>#pg{display:grid;gap:10px;max-width:600px;margin:0 auto}#pg button{aspect-ratio:4/5;border:0;border-radius:14px;padding:12%;background:repeating-linear-gradient(45deg,#0f4a50 0 9px,#2f7678 9px 18px)}#pg .u{background:#fff;box-shadow:inset 0 0 0 3px var(--line)}#pg .m{background:#ffe9a3;opacity:.75}#pg svg{width:100%;height:100%;display:block}</style>
+<div id="pg"></div><p class="say" id="psay" aria-live="polite" style="text-align:center"></p></section>
+
+<section class="view game" id="four" data-tab="games"><div class="top"><a class="up" href="#games">Games</a><h1>Four in a row</h1><select id="fmd" aria-label="Opponent"><option value="2">2 players</option><option value="e">Easy</option><option value="h">Hard</option></select><button class="btn" id="fun">Undo</button><button class="btn" id="fnew">New</button></div>
+<style>#fg{display:grid;grid-template-columns:repeat(7,1fr);max-width:min(100%,600px,calc(115vh - 330px));margin:0 auto;background:#2f7678;border-radius:18px;padding:10px}#fg button{border:0;background:none;padding:0;display:grid;gap:8px;padding:0 4px}#fg i{display:block;aspect-ratio:1;border-radius:50%;background:#0b383d}#fg .a{background:#ffd34d}#fg .b{background:#c4211b;box-shadow:inset 0 0 0 5px #ffffff59}#fg .w{outline:4px solid #fff;outline-offset:-2px}@keyframes dr{0%{transform:translateY(-260%)}}#fg .nw{animation:dr .22s ease-in}</style>
+<div id="fg"></div><p class="say" id="fsay" aria-live="polite" style="text-align:center"></p></section>
+
+<article class="view" id="paper" data-tab="games"><a class="up" href="#games">Back to games</a><h1>No battery needed</h1><p class="lead">Save the charge. These need cards, paper or nothing at all.</p>
+<h2>With a deck of cards</h2>
+<h3>Crazy eights (2 to 5 players)</h3><p>Deal 7 each with two players, 5 each with more. Turn one card up. Match its suit or number, or draw until you can. An 8 goes on anything, and you name the next suit. First to empty their hand wins.</p>
+<h3>Go fish (2 to 5 players, good for young kids)</h3><p>Deal 7 each with two or three players, 5 each with more. Ask one player for a number you already hold. If they have any, they hand them all over and you go again. If not, "go fish" and draw one. Four of a kind goes down as a book. Most books wins.</p>
+<h3>War (2 players, no reading needed)</h3><p>Split the deck. Both flip a card, and the higher card takes both. On a tie, each lays three face down and flips a fourth. The winner of that takes the pile.</p>
+<h3>Speed pairs</h3><p>Lay the deck face down in rows. Flip two at a time and keep the matches. Use half the deck for little ones.</p>
+<h2>With paper and a pencil</h2>
+<h3>Dots and boxes (2 or more)</h3><p>Draw a grid of dots. Take turns joining two neighbours. Close a box, put your initial in it and go again. Most boxes wins.</p>
+<h3>Categories (2 or more)</h3><p>Pick five topics and a letter. Everyone has two minutes to write one word for each. A word nobody else wrote scores a point.</p>
+<h3>Folded drawings (3 or more)</h3><p>Each person draws a head, folds it over and passes it on. Then a body, then legs. Unfold.</p>
+<h2>With nothing, even in the dark</h2>
+<h3>Twenty questions</h3><p>One person thinks of a person, place or thing. The rest get 20 yes-or-no questions.</p>
+<h3>One-word story</h3><p>Go around the room, each adding a single word. Someone says "period" to end a sentence.</p>
+<h3>Shadow puppets</h3><p>One flashlight, one wall. Take turns making an animal for the others to guess.</p></article>
+<noscript><p style="padding:20px">The tools and games need the installed app or a viewer that runs scripts. The guide pages work anywhere.</p></noscript>
+
+</main>
+<script>
+{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const LS={get(k,d){try{const v=localStorage.getItem('lantern.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lantern.'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>Array.from({length:n},(_,i)=>i);
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const press=(b,on)=>b.setAttribute('aria-pressed',on);
+document.documentElement.classList.add('js');
+
+/* ---------- pages ---------- */
+const views=$$('.view'),onShow={},onHide={};let cur=null;
+function show(){
+  const el=document.getElementById(location.hash.slice(1)||'home'),v=(el&&el.closest('.view'))||$('#home');
+  if(cur&&cur!==v&&onHide[cur.id])onHide[cur.id]();
+  views.forEach(x=>x.classList.toggle('on',x===v));
+  $$('nav.tabs a').forEach(a=>a.dataset.t===v.dataset.tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  cur=v;if(onShow[v.id])onShow[v.id]();
+  scrollTo(0,0);
+}
+addEventListener('hashchange',show);
+
+/* ---------- search ---------- */
+const SYN={heimlich:'choking',ambulance:'9-1-1',defibrillator:'aed',overdose:'opioid naloxone',narcan:'naloxone',blackout:'power out',hydro:'power',fever:'infection flu',cramp:'heat',fridge:'fridge',refrigerator:'fridge',cat:'pets',dog:'pets',epipen:'epinephrine',peanut:'allergic',sugar:'sugar',fracture:'broken',sprain:'bone muscle',concussion:'head',toilet:'flush toilets',heater:'heaters',stove:'stove',gas:'gas',cyber:'internet banks',bank:'banks payment',cash:'cash',scam:'scams',drink:'water',thirsty:'water',freezing:'cold hypothermia',money:'cash bank',kids:'child',baby:'baby',infant:'baby',cpr:'cpr',drown:'cpr breathing',shock:'shock',cut:'cuts',bleed:'bleeding',wound:'wound cuts'};
+const pages=$$('article.view').map(a=>{const h=$('h1',a).textContent;return{id:a.id,h,secs:$$('h2,h3',a).map(x=>x.textContent).join(' ').toLowerCase(),bits:$$('p:not(.src),li,td',a).map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(t=>t.length>3)}});
+[['pacer','CPR beat','cpr metronome beat rhythm compressions'],['clock','Food clock','fridge freezer timer food spoil hours'],['calc','Water calculator','water litres bleach drops people days'],['timer','Timers','timer burn bleach flush boil minutes'],['lamp','Screen light','flashlight light sos torch red'],['sudoku','Sudoku','game puzzle numbers'],['solitaire','Solitaire','game cards klondike'],['mines','Minesweeper','game mines'],['merge','Number merge','game 2048'],['pairs','Pairs','game memory kids'],['four','Four in a row','game two players']].forEach(([id,h,k])=>pages.push({id,h,secs:k,bits:[]}));
+const q=$('#q'),hits=$('#hits');
+function search(){
+  const raw=q.value.toLowerCase().trim();hits.hidden=!raw;$('#browse').hidden=!!raw;if(!raw)return;
+  const stop=new Set('the a an is it in on of to do i my how what when for and or if with'.split(' '));
+  const ws=raw.split(/[^a-z0-9-]+/).filter(w=>w&&!stop.has(w));
+  const stem=w=>w.length>4?w.replace(/(ing|es|s|ed)$/,''):w;
+  const res=pages.map(p=>{let s=0,snip='';const h=p.h.toLowerCase();
+    for(const w of ws){const alts=[[stem(w),1],...((SYN[w]||SYN[stem(w)]||'').split(' ').filter(Boolean).map(x=>[x,.6]))];let best=0;
+      for(const [t,k] of alts){let v=0;if(h.includes(t))v+=12;if(p.secs.includes(t))v+=6;const m=p.bits.filter(b=>b.toLowerCase().includes(t));v+=Math.min(m.length,4)*1.5;if(m.length&&!snip)snip=m[0];best=Math.max(best,v*k)}
+      if(!best)s-=4;s+=best}
+    return{p,s,snip:snip||p.bits[0]||'Open'}}).filter(r=>r.s>0).sort((a,b)=>b.s-a.s).slice(0,8);
+  hits.innerHTML=res.length?res.map(r=>`<a href="#${r.p.id}"><b>${esc(r.p.h)}</b><span>${esc(r.snip.length>130?r.snip.slice(0,127).replace(/\s\S*$/,'')+'...':r.snip)}</span></a>`).join(''):`<p style="padding:20px 0">Nothing here matches that. Try one plain word, such as "burn" or "water".</p>`;
+}
+q.addEventListener('input',search);
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=$('#hits a');if(a)location.hash=a.getAttribute('href')}});
+
+/* ---------- sound, wake lock ---------- */
+let AC=null,wl=null;
+function audio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}}
+function beep(f=880,d=.07,vol=.5){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+async function awake(on){try{if(on){wl=await navigator.wakeLock.request('screen')}else if(wl){await wl.release();wl=null}}catch(e){}}
+
+/* ---------- CPR beat ---------- */
+{
+  const b=$('#beat');let on=false,to=0,n=0,cyc=0,hands=false,snd=true,next=0;
+  const STEP=60000/110,at=(f)=>{next+=f.d;to=setTimeout(f.f,Math.max(0,next-performance.now()))};
+  function push(){n++;b.className='dn';b.innerHTML=`<span><b>${n}</b>Push</span>`;if(snd)beep(n===30&&!hands?1200:820);setTimeout(()=>b.classList.remove('dn'),180);
+    if(!hands&&n>=30)at({d:STEP,f:breath});else{if(hands&&n>=220){n=0;$('#pmsg').textContent='About 2 minutes. Trade places if someone can help.'}at({d:STEP,f:push})}}
+  function breath(){b.className='br';b.innerHTML='<span><b>2</b>breaths</span>';if(snd)beep(440,.3);cyc++;
+    $('#pmsg').textContent=cyc%5===0?'About 2 minutes. Trade places if someone can help.':`Round ${cyc} done. Two breaths, 1 second each, then back to pushing.`;n=0;at({d:5000,f:push})}
+  function stop(){on=false;clearTimeout(to);b.className='';b.textContent='Tap to start';n=cyc=0;awake(false)}
+  b.onclick=()=>{if(on)return stop();audio();on=true;n=cyc=0;$('#pmsg').textContent='Push on every beat, 110 a minute. Tap the circle to stop.';awake(true);next=performance.now();push()};
+  const mode=h=>{hands=h;press($('#pm1'),!h);press($('#pm2'),h);if(on){n=0}};
+  $('#pm1').onclick=()=>mode(false);$('#pm2').onclick=()=>mode(true);$('#psnd').onclick=()=>{snd=!snd;press($('#psnd'),snd)};
+  onHide.pacer=stop;
+}
+
+/* ---------- food clock ---------- */
+{
+  const inp=$('#ct'),out=$('#cbars'),p2=x=>String(x).padStart(2,'0');
+  const local=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  const rows=[['Fridge',4],['Freezer, half full',24],['Freezer, full',48]];
+  function draw(){
+    const t=inp.value?new Date(inp.value).getTime():NaN;
+    if(isNaN(t)){out.innerHTML='<p>Set the time above to see when food runs out.</p>';return}
+    const now=Date.now();if(t>now+60000){out.innerHTML='<p>That time is in the future. Check the date.</p>';return}
+    out.innerHTML=rows.map(([n,h])=>{const end=t+h*36e5,left=end-now,m=Math.max(0,Math.round(left/6e4)),pc=Math.min(100,Math.max(0,(now-t)/(h*36e5)*100));
+      const when=new Date(end).toLocaleString('en-CA',{weekday:'long',hour:'numeric',minute:'2-digit'});
+      return`<div class="${left<=0?'out':''}"><b>${left<=0?'Time is up':(m>=60?Math.floor(m/60)+' h ':'')+m%60+' min left'}</b><span>${n}</span><i><u style="width:${pc}%"></u></i><small>${left<=0?(h===4?'Throw out meat, dairy, eggs and leftovers.':'Keep only what still has ice crystals or is fridge cold.'):'Good until '+when}</small></div>`}).join('');
+  }
+  inp.value=LS.get('out','');inp.oninput=()=>{LS.set('out',inp.value);draw()};
+  $('#cnow').onclick=()=>{inp.value=local(new Date());LS.set('out',inp.value);draw()};
+  $('#cclr').onclick=()=>{inp.value='';LS.set('out','');draw()};
+  setInterval(()=>{if(cur&&cur.id==='clock')draw()},20000);onShow.clock=draw;draw();
+}
+
+/* ---------- water ---------- */
+{
+  const num=(e,a,b)=>{const v=parseFloat(e.value);return isNaN(v)||v<=0?0:Math.min(b,v)};
+  const calc=()=>{const p=num($('#wp'),1,50),d=num($('#wd'),1,60),t=p*d*4;$('#wo').textContent=t?`${t} litres`:'Enter people and days';$('#wo2').textContent=t?`${t/2} for drinking and ${t/2} for cooking and washing. That is ${Math.ceil(t/4)} four-litre jugs.`:'';
+    const l=num($('#bl'),.5,100),n=Math.round(l*+$('#bc').value);$('#bo').textContent=l?`${n} drops${n>=40?` (about ${+(n*.05).toFixed(1)} mL)`:''}`:'Enter litres'};
+  ['wp','wd','bl','bc'].forEach(i=>$('#'+i).addEventListener('input',calc));calc();
+}
+
+/* ---------- timers ---------- */
+{
+  const T=[['Cool a burn',10],['Bleach in water',30],['Flush a chemical',15],['Rolling boil',1],['Pinch a nosebleed',10],['Rinse a cut',5],['Ice an injury',20]];
+  let name=T[0][0],tot=600,left=600,end=0,iv=0;
+  const f=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  const paint=()=>{$('#tt').textContent=f(Math.ceil(left));$('#tgo').textContent=iv?'Pause':'Start'};
+  const halt=()=>{clearInterval(iv);iv=0;awake(false)};
+  const tick=()=>{left=Math.max(0,(end-Date.now())/1000);if(left<=0){halt();$('#tl').textContent=name+': done';for(let i=0;i<6;i++)setTimeout(()=>beep(990,.25,.6),i*400)}paint()};
+  $('#tps').innerHTML=T.map((t,i)=>`<button class="btn" data-i="${i}">${t[0]}, ${t[1]} min</button>`).join('');
+  $('#tps').onclick=e=>{const b=e.target.closest('button');if(!b)return;halt();[name,tot]=T[b.dataset.i];tot*=60;left=tot;$('#tl').textContent=name;paint();scrollTo(0,0)};
+  $('#tgo').onclick=()=>{audio();if(iv){halt()}else{if(left<=0)left=tot;$('#tl').textContent=name;end=Date.now()+left*1000;iv=setInterval(tick,250);awake(true)}paint()};
+  $('#trs').onclick=()=>{halt();left=tot;$('#tl').textContent=name;paint()};
+}
+
+/* ---------- screen light ---------- */
+{
+  const o=$('#lampo');let to=0;
+  const off=()=>{clearTimeout(to);o.hidden=true;awake(false)};
+  $$('[data-lamp]').forEach(b=>b.onclick=()=>{const m=b.dataset.lamp;o.hidden=false;awake(true);
+    if(m!=='sos'){o.style.background=m;return}
+    const u=250,seq=[1,1,1,1,1,3,3,1,3,1,3,3,1,1,1,1,1,7];let i=0;
+    (function go(){o.style.background=i%2?'#000':'#fff';to=setTimeout(go,seq[i]*u);i=(i+1)%seq.length})()});
+  o.onclick=off;onHide.lamp=off;
+}
+
+/* ---------- kit ---------- */
+{
+  const bx=$$('.chk input'),d=LS.get('kit',{}),n=()=>$('#kitn').textContent=`${bx.filter(b=>b.checked).length} of ${bx.length} packed.`;
+  bx.forEach(b=>{b.checked=!!d[b.id];b.onchange=()=>{d[b.id]=b.checked;LS.set('kit',d);n()}});n();
+}
+
+/* ---------- sudoku ---------- */
+{
+  const box=i=>(i/27|0)*3+(i%9/3|0),pop=m=>{let c=0;while(m){m&=m-1;c++}return c};
+  function solve(g,limit,rnd){
+    const R=Array(9).fill(0),C=Array(9).fill(0),B=Array(9).fill(0);let n=0;
+    g.forEach((v,i)=>{if(v){const b=1<<v-1;R[i/9|0]|=b;C[i%9]|=b;B[box(i)]|=b}});
+    const rec=()=>{let k=-1,bm=0,bc=10;for(let i=0;i<81;i++)if(!g[i]){const m=~(R[i/9|0]|C[i%9]|B[box(i)])&511,c=pop(m);if(c<bc){bc=c;k=i;bm=m;if(c<2)break}}
+      if(k<0)return++n>=limit;let o=range(9).filter(x=>bm>>x&1);if(rnd)shuffle(o);
+      for(const x of o){const b=1<<x,r=k/9|0,c=k%9,q=box(k);g[k]=x+1;R[r]|=b;C[c]|=b;B[q]|=b;if(rec())return true;g[k]=0;R[r]^=b;C[c]^=b;B[q]^=b}return false};
+    rec();return n}
+  function make(cl){const s=Array(81).fill(0);solve(s,1,true);const p=s.slice();let left=81;
+    for(const i of shuffle(range(81))){if(left<=cl)break;const v=p[i];p[i]=0;if(solve(p.slice(),2)!==1)p[i]=v;else left--}return{p,s}}
+  let st=LS.get('sudoku',null),sel=-1,note=false,chk=LS.get('sudchk',true);
+  const G=$('#sg'),P=$('#sp');
+  G.innerHTML=range(81).map(i=>`<button data-i="${i}"></button>`).join('');P.innerHTML=range(9).map(i=>`<button data-n="${i+1}">${i+1}</button>`).join('');
+  const cells=[...G.children],pads=[...P.children];
+  const peer=(a,b)=>a!==b&&((a/9|0)===(b/9|0)||a%9===b%9||box(a)===box(b));
+  const done=()=>st.v.every((v,i)=>v===st.s[i]);
+  function fresh(){const l=$('#slv').value,{p,s}=make(+l);st={l,p,s,v:p.slice(),n:Array(81).fill(0),h:[]};sel=-1;save()}
+  const save=()=>{LS.set('sudoku',{...st,h:st.h.slice(-60)});draw()};
+  function draw(){const sv=sel>=0?st.v[sel]:0;
+    cells.forEach((c,i)=>{const v=st.v[i],gv=!!st.p[i],bad=v&&!gv&&chk&&v!==st.s[i];
+      c.className=(gv?'gv':'us')+(sel>=0&&peer(i,sel)?' pe':'')+(sv&&v===sv?' sm':'')+(i===sel?' se':'')+(bad?' bad':'');
+      if(v||!st.n[i])c.textContent=v||'';else c.innerHTML='<small>'+range(9).map(x=>`<span>${st.n[i]>>x&1?x+1:''}</span>`).join('')+'</small>';
+      c.setAttribute('aria-label',`Row ${(i/9|0)+1}, column ${i%9+1}, ${v?v+(gv?', given':'')+(bad?', wrong':''):'empty'}`)});
+    pads.forEach((b,i)=>b.classList.toggle('dn',st.v.filter(v=>v===i+1).length>=9));
+    press($('#snt'),note);press($('#sck'),chk);
+    const e=st.v.filter(v=>!v).length;$('#ssay').textContent=done()?'Solved. Nicely done.':e?`${e} squares to go`:'Full, but something is off.'}
+  const mem=()=>st.h.push([st.v.slice(),st.n.slice()]);
+  function put(n){if(sel<0||st.p[sel]||done())return;
+    if(note&&n){if(st.v[sel])return;mem();st.n[sel]^=1<<n-1}
+    else{mem();if(n)st.v[sel]=st.v[sel]===n?0:n;else{st.v[sel]=0;st.n[sel]=0}if(n&&st.v[sel]===n)for(let i=0;i<81;i++)if(peer(i,sel))st.n[i]&=~(1<<n-1)}save()}
+  G.onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.i;draw()}};
+  P.onclick=e=>{const b=e.target.closest('button');if(b)put(+b.dataset.n)};
+  $('#snt').onclick=()=>{note=!note;draw()};$('#ser').onclick=()=>put(0);
+  $('#sun').onclick=()=>{const h=st.h.pop();if(h){[st.v,st.n]=h;save()}};
+  $('#shi').onclick=()=>{let i=sel;if(i<0||st.p[i]||st.v[i]===st.s[i]){const e=range(81).filter(k=>st.v[k]!==st.s[k]);if(!e.length)return;i=e[Math.random()*e.length|0]}mem();sel=i;st.v[i]=st.s[i];for(let k=0;k<81;k++)if(peer(k,i))st.n[k]&=~(1<<st.s[i]-1);save()};
+  $('#sck').onclick=()=>{chk=!chk;LS.set('sudchk',chk);draw()};
+  $('#snew').onclick=fresh;$('#slv').onchange=fresh;
+  addEventListener('keydown',e=>{if(!cur||cur.id!=='sudoku'||e.metaKey||e.ctrlKey)return;const m={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[e.key];if(e.target.tagName==='SELECT')return;
+    if(m){e.preventDefault();sel=sel<0?40:(sel+m+81)%81;draw()}else if(/^[1-9]$/.test(e.key))put(+e.key);else if(/^(Backspace|Delete|0)$/.test(e.key))put(0);else if(e.key==='n'){note=!note;draw()}});
+  onShow.sudoku=()=>{if(!st||!st.s)fresh();else{$('#slv').value=st.l;draw()}};
+}
+
+/* ---------- solitaire ---------- */
+{
+  const B=$('#kb'),SU=['\u2660\uFE0E','\u2665\uFE0E','\u2663\uFE0E','\u2666\uFE0E'],RK=['A',2,3,4,5,6,7,8,9,10,'J','Q','K'],SN=['spades','hearts','clubs','diamonds'];
+  let g=LS.get('sol',null),h=[],drag=null;
+  const su=c=>c/13|0,rk=c=>c%13,red=c=>su(c)%2===1;
+  function deal(){const d=shuffle(range(52));g={n:+$('#kdr').value,s:[],w:[],f:[[],[],[],[]],t:[],d:[],m:0};for(let i=0;i<7;i++){g.t.push(d.splice(0,i+1));g.d.push(i)}g.s=d;h=[];save()}
+  const snap=()=>{h.push(JSON.stringify(g));if(h.length>200)h.shift()};
+  const save=()=>{LS.set('sol',g);draw()};
+  const face=(c,p,i,cl='')=>`<div class="c${red(c)?' r':''}${cl}" data-p="${p}" data-i="${i}" role="button" aria-label="${RK[rk(c)]} of ${SN[su(c)]}"><span>${RK[rk(c)]}${SU[su(c)]}</span><i>${SU[su(c)]}</i></div>`;
+  function size(){const w=B.clientWidth-24;if(w<=0)return;const gap=w<460?4:w<640?6:9,cw=(w-gap*6)/7;B.style.setProperty('--kg',gap+'px');B.style.setProperty('--ch',cw*1.4+'px');B.style.setProperty('--cw',cw+'px')}
+  const won=()=>g.f.every(f=>f.length===13);
+  function draw(){size();const w=g.w,W=w.length;
+    const wst=W?face(w[W-1],'w',W-1):'';
+    B.innerHTML=`<div class="kr" style="margin-bottom:16px"><div class="kp" data-p="s">${g.s.length?'<div class="c b" role="button" aria-label="Draw a card"></div>':'<em>\u21BB\uFE0E</em>'}</div><div class="kp w" data-p="w">${W>1?face(w[W-2],'x',0):''}${wst}</div><div></div>${g.f.map((f,i)=>`<div class="kp w" data-p="f${i}"><em>${SU[i]}</em>${f.length>1?face(f[f.length-2],'x',0):''}${f.length?face(f[f.length-1],'f'+i,f.length-1):''}</div>`).join('')}</div>`
+      +`<div class="kr">${g.t.map((t,c)=>`<div class="kp t" data-p="t${c}">${t.map((k,i)=>i<g.d[c]?'<div class="c b"></div>':face(k,'t'+c,i)).join('')}</div>`).join('')}</div>`;
+    const left=52-g.f.reduce((a,f)=>a+f.length,0);
+    $('#ksay').textContent=won()?`You won in ${g.m} moves.`:`${g.m} moves. ${g.s.length} in the deck. ${left} cards to go.`;
+    $('#kfin').hidden=won()||g.d.some(x=>x>0)||g.s.length>0||g.w.length>1}
+  const pile=p=>p==='w'?g.w:p[0]==='f'?g.f[p[1]]:g.t[p[1]];
+  function ok(cards,to){const c=cards[0];if(to[0]==='f'){const f=g.f[to[1]];return cards.length===1&&su(c)===+to[1]&&rk(c)===f.length}
+    if(to[0]==='t'){const t=g.t[to[1]];if(!t.length)return rk(c)===12;const k=t[t.length-1];return red(k)!==red(c)&&rk(k)===rk(c)+1}return false}
+  function move(p,i,to){const a=pile(p),cards=a.slice(i);if(p===to||!ok(cards,to))return false;snap();a.length=i;pile(to).push(...cards);if(p[0]==='t'){const c=p[1];if(g.d[c]>0&&g.d[c]>=a.length)g.d[c]=a.length-1<0?0:a.length-1}g.m++;save();return true}
+  function auto(p,i){const cards=pile(p).slice(i);
+    if(p[0]!=='f'&&cards.length===1&&move(p,i,'f'+su(cards[0])))return true;
+    for(let c=0;c<7;c++)if(g.t[c].length&&'t'+c!==p&&ok(cards,'t'+c))return move(p,i,'t'+c);
+    if(!(p[0]==='t'&&i===0))for(let c=0;c<7;c++)if(!g.t[c].length&&ok(cards,'t'+c))return move(p,i,'t'+c);
+    return false}
+  function draw1(){if(!g.s.length&&!g.w.length)return;snap();if(g.s.length)for(let k=0;k<g.n&&g.s.length;k++)g.w.push(g.s.pop());else{g.s=g.w.reverse();g.w=[]}g.m++;save()}
+  B.addEventListener('pointerdown',e=>{if(drag||won()||e.button>0)return;const pl=e.target.closest('.kp'),c=e.target.closest('.c');if(!pl)return;if(pl.dataset.p==='s')return draw1();if(!c||!c.dataset.p||c.dataset.p==='x')return;
+    drag={p:c.dataset.p,i:+c.dataset.i,x:e.clientX,y:e.clientY,c,id:e.pointerId,g:null};try{B.setPointerCapture(e.pointerId)}catch(_){}});
+  B.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.g){if(Math.hypot(dx,dy)<9)return;const r=drag.c.getBoundingClientRect(),n=document.createElement('div');n.className='kg';n.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;--ch:${B.style.getPropertyValue('--ch')}`;let k=drag.c;drag.hid=[];while(k){n.append(k.cloneNode(true));drag.hid.push(k);k=k.nextElementSibling}drag.hid.forEach(x=>x.style.opacity=.25);document.body.append(n);drag.g=n;drag.r=r}
+    drag.g.style.transform=`translate(${dx}px,${dy}px)`});
+  const end=(e,cancel)=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
+    if(!d.g){if(!cancel&&!auto(d.p,d.i)){d.c.classList.add('nope');setTimeout(()=>d.c.classList.remove('nope'),400)}return}
+    const cx=d.r.left+d.r.width/2+e.clientX-d.x,cy=d.r.top+d.r.width*.7+e.clientY-d.y;d.g.remove();d.hid.forEach(x=>x.style.opacity='');if(cancel)return;
+    const seen=[[cx,cy],[e.clientX,e.clientY]];for(const [x,y] of seen){for(const k of $$('.kp',B)){const r=k.getBoundingClientRect(),t=k.dataset.p;if(t==='s'||t==='w')continue;const below=t[0]==='t'?60:0;if(x>=r.left-6&&x<=r.right+6&&y>=r.top-10&&y<=r.bottom+below&&move(d.p,d.i,t))return}}};
+  B.addEventListener('pointerup',e=>end(e,false));B.addEventListener('pointercancel',e=>end(e,true));
+  $('#kun').onclick=()=>{const x=h.pop();if(x){const m=g.m;g=JSON.parse(x);g.m=m;save()}};
+  $('#knew').onclick=deal;$('#kdr').onchange=deal;
+  $('#kfin').onclick=function run(){for(const p of ['w',...range(7).map(i=>'t'+i)]){const a=pile(p);if(a.length&&ok([a[a.length-1]],'f'+su(a[a.length-1]))){move(p,a.length-1,'f'+su(a[a.length-1]));setTimeout(run,70);return}}};
+  const ro=new ResizeObserver(()=>{if(cur&&cur.id==='solitaire'&&!drag)size()});ro.observe(B);
+  onShow.solitaire=()=>{if(!g||!g.t)deal();else{$('#kdr').value=g.n;draw()}};
+}
+
+/* ---------- minesweeper ---------- */
+{
+  const Z=[[9,9,10],[12,12,24],[16,16,44]],FL='<svg viewBox="0 0 24 24"><path d="M7 3v18" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M8 4l12 5-12 5z" fill="#ffd34d"/></svg>',MI='<svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5"/><circle cx="12" cy="12" r="6.5" fill="currentColor"/></svg>';
+  let s=LS.get('mines',null),fl=false,to=0,held=false;const M=$('#mg');
+  const near=i=>{const {w,h}=s,x=i%w,y=i/w|0,o=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if((a||b)&&x+a>=0&&x+a<w&&y+b>=0&&y+b<h)o.push(i+a+b*w);return o};
+  function fresh(){const z=+$('#msz').value,[w,h,n]=Z[z];s={z,w,h,n,m:null,o:[],f:[],e:0};build();save()}
+  function build(){M.innerHTML=range(s.w*s.h).map(i=>`<button data-i="${i}"></button>`).join('');M.style.gridTemplateColumns=`repeat(${s.w},1fr)`;M.style.minWidth=s.w*31+'px';M.style.maxWidth=Math.min(720,s.w*52)+'px'}
+  const save=()=>{LS.set('mines',s);draw()};
+  function draw(){const O=new Set(s.o),F=new Set(s.f),X=new Set(s.m||[]);[...M.children].forEach((b,i)=>{const sm=s.e<0&&X.has(i);let t='',c='';if(O.has(i)){const n=near(i).filter(k=>X.has(k)).length;c='o n'+n;t=n||''}if(F.has(i))t=FL;if(sm&&!F.has(i)){c=O.has(i)?'x':'o';t=MI}b.className=c;b.innerHTML=t;b.setAttribute('aria-label',`Row ${(i/s.w|0)+1}, column ${i%s.w+1}, ${F.has(i)?'flag':O.has(i)?(t||'clear'):'closed'}`)});
+    press($('#mfl'),fl);$('#msay').textContent=s.e<0?'Boom. Try a new board.':s.e>0?'Cleared. Every mine found.':`${s.n-s.f.length} mines left to flag`}
+  function open(i){if(s.e||s.f.includes(i))return;if(!s.m){const no=new Set([i,...near(i)]);s.m=shuffle(range(s.w*s.h).filter(k=>!no.has(k))).slice(0,s.n)}
+    const X=new Set(s.m),O=new Set(s.o),F=new Set(s.f);let st=[i];if(O.has(i)){const nb=near(i),n=nb.filter(k=>X.has(k)).length;if(!n||nb.filter(k=>F.has(k)).length!==n)return;st=nb.filter(k=>!F.has(k)&&!O.has(k))}
+    while(st.length){const k=st.pop();if(O.has(k)||F.has(k))continue;O.add(k);if(X.has(k)){s.e=-1;continue}const nb=near(k);if(!nb.some(j=>X.has(j)))st.push(...nb)}
+    s.o=[...O];if(!s.e&&O.size===s.w*s.h-s.n){s.e=1;s.f=s.m.slice()}save()}
+  function flag(i){if(s.e||s.o.includes(i))return;const k=s.f.indexOf(i);k<0?s.f.push(i):s.f.splice(k,1);save()}
+  M.addEventListener('pointerdown',e=>{const b=e.target.closest('button');held=false;if(!b)return;clearTimeout(to);to=setTimeout(()=>{held=true;flag(+b.dataset.i)},380)});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>M.addEventListener(t,()=>clearTimeout(to)));
+  M.addEventListener('contextmenu',e=>{e.preventDefault();const b=e.target.closest('button');if(b&&!held){clearTimeout(to);held=true;flag(+b.dataset.i);setTimeout(()=>held=false,50)}});
+  M.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(held){held=false;return}const i=+b.dataset.i;fl&&!s.o.includes(i)?flag(i):open(i)});
+  $('#mfl').onclick=()=>{fl=!fl;draw()};$('#mnew').onclick=fresh;$('#msz').onchange=fresh;
+  onShow.mines=()=>{if(!s||!s.w)fresh();else{$('#msz').value=s.z;build();draw()}};
+}
+
+/* ---------- number merge ---------- */
+{
+  const G=$('#gg'),CO=['#e6f4f1','#cfe9e4','#a9d8d1','#ffe9a3','#ffd34d','#ffb84d','#ff9a6b','#ff7f6e','#e8574c','#d13a31','#b8241e'];
+  let s=LS.get('merge',null),h=[],nw=-1;
+  const add=()=>{const e=range(16).filter(i=>!s.b[i]);if(e.length){nw=e[Math.random()*e.length|0];s.b[nw]=Math.random()<.9?2:4}};
+  function fresh(){s={b:Array(16).fill(0),p:0,best:s?s.best:0};h=[];add();add();save()}
+  const save=()=>{LS.set('merge',s);draw()};
+  const lines=d=>range(4).map(a=>range(4).map(b=>d==='l'?a*4+b:d==='r'?a*4+3-b:d==='u'?b*4+a:(3-b)*4+a));
+  function slide(b,d){let pts=0;const o=Array(16).fill(0);for(const L of lines(d)){const v=L.map(i=>b[i]).filter(Boolean),r=[];while(v.length){const x=v.shift();if(v[0]===x){v.shift();r.push(x*2);pts+=x*2}else r.push(x)}r.forEach((x,i)=>o[L[i]]=x)}return{o,pts,ch:o.some((x,i)=>x!==b[i])}}
+  const stuck=()=>!['l','r','u','d'].some(d=>slide(s.b,d).ch);
+  function go(d){const r=slide(s.b,d);if(!r.ch)return;h.push([s.b.slice(),s.p]);if(h.length>50)h.shift();s.b=r.o;s.p+=r.pts;s.best=Math.max(s.best,s.p);add();save()}
+  function draw(){G.innerHTML=s.b.map((v,i)=>{const k=Math.min(10,Math.log2(v)-1);return`<div class="${v>999?'l':''}${i===nw?' p':''}"${v?` style="background:${CO[k]};${k>7?'color:#fff':''}"`:''}>${v||''}</div>`}).join('');nw=-1;$('#gsay').textContent=(stuck()?'No moves left. ':'')+`Score ${s.p}. Best ${s.best}.`}
+  let p=null;G.addEventListener('pointerdown',e=>{p=[e.clientX,e.clientY];try{G.setPointerCapture(e.pointerId)}catch(_){}});
+  G.addEventListener('pointerup',e=>{if(!p)return;const x=e.clientX-p[0],y=e.clientY-p[1];p=null;if(Math.max(Math.abs(x),Math.abs(y))<22)return;go(Math.abs(x)>Math.abs(y)?(x>0?'r':'l'):(y>0?'d':'u'))});
+  G.addEventListener('pointercancel',()=>p=null);
+  const rot={l:180,u:-90,d:90,r:0},nm={l:'left',u:'up',d:'down',r:'right'};
+  $('#ga').innerHTML=['l','u','d','r'].map(d=>`<button data-d="${d}" aria-label="Slide ${nm[d]}"><svg viewBox="0 0 24 24" style="transform:rotate(${rot[d]}deg)"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="#f1faf8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('');
+  $('#ga').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.d)};
+  $('#gun').onclick=()=>{const x=h.pop();if(x){[s.b,s.p]=x;save()}};$('#gnew').onclick=fresh;
+  addEventListener('keydown',e=>{if(!cur||cur.id!=='merge')return;const d={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.key];if(d){e.preventDefault();go(d)}});
+  onShow.merge=()=>s&&s.b?draw():fresh();
+}
+
+/* ---------- pairs ---------- */
+{
+  const I=['<path fill="#c4211b" d="M20 34C-6 18 8 0 20 11 32 0 46 18 20 34z"/>','<path fill="#e0a100" d="M20 3l5 12 13 1-10 8 3 13-11-7-11 7 3-13L2 16l13-1z"/>','<path fill="#0f4a50" d="M27 4a17 17 0 1 0 9 26A15 15 0 0 1 27 4z"/>','<path fill="#2f7678" d="M4 20L20 5l16 15h-4v15H8V20z"/><path fill="#ffd34d" d="M16 24h8v11h-8z"/>','<path fill="#1c7a3d" d="M20 2l12 15h-6l9 12H5l9-12H8z"/><path fill="#7a4a1e" d="M17 29h6v8h-6z"/>','<path fill="#ff7f4d" d="M3 20c8-13 20-11 26-2l8-8v20l-8-8C23 31 11 33 3 20z"/><circle cx="12" cy="18" r="2.2" fill="#0d2326"/>','<path fill="#fff" stroke="#0a6a8f" stroke-width="2.5" d="M19 4v20H6z"/><path fill="#ffd34d" stroke="#0a6a8f" stroke-width="2.5" d="M22 8l12 16H22z"/><path fill="#0a6a8f" d="M3 27h34l-6 9H9z"/>','<circle cx="12" cy="14" r="8" fill="none" stroke="#8f6a00" stroke-width="5"/><path stroke="#8f6a00" stroke-width="5" d="M18 20l16 15M28 30l5-5"/>','<path fill="#6b3fa0" d="M4 26a16 16 0 0 1 32 0z"/><path stroke="#6b3fa0" stroke-width="3" fill="none" d="M20 24v9a4 4 0 0 0 7 0"/>','<circle cx="20" cy="20" r="8" fill="#e0a100"/><path stroke="#e0a100" stroke-width="3.5" stroke-linecap="round" d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3 3M29 29l3 3M32 8l-3 3M8 32l3-3"/>','<g fill="#c23a8a"><circle cx="20" cy="10" r="7"/><circle cx="30" cy="18" r="7"/><circle cx="26" cy="29" r="7"/><circle cx="14" cy="29" r="7"/><circle cx="10" cy="18" r="7"/></g><circle cx="20" cy="21" r="6" fill="#ffd34d"/>','<path fill="#476063" d="M8 14L9 3l8 6h6l8-6 1 11c5 12-3 22-12 22S3 26 8 14z"/><circle cx="14" cy="19" r="2.4" fill="#ffd34d"/><circle cx="26" cy="19" r="2.4" fill="#ffd34d"/><path fill="#ff9a90" d="M17 25h6l-3 4z"/>'],
+  NM=['heart','star','moon','house','tree','fish','boat','key','umbrella','sun','flower','cat'];
+  const G=$('#pg');let c=[],up=[],mt=new Set,sc=[0,0],tn=0,tr=0,lock=false,to=0;
+  function fresh(){clearTimeout(to);const n=+$('#psz').value,p=shuffle(range(12)).slice(0,n);c=shuffle([...p,...p]);up=[];mt=new Set;sc=[0,0];tn=tr=0;lock=false;G.style.gridTemplateColumns=`repeat(${n===12&&innerWidth>560?6:4},1fr)`;G.innerHTML=c.map((_,i)=>`<button data-i="${i}"></button>`).join('');draw()}
+  function draw(){[...G.children].forEach((b,i)=>{const o=up.includes(i)||mt.has(i);b.className=mt.has(i)?'u m':o?'u':'';b.innerHTML=o?`<svg viewBox="0 0 40 40">${I[c[i]]}</svg>`:'';b.setAttribute('aria-label',o?NM[c[i]]:'Face down card '+(i+1))});
+    const two=$('#ppl').value==='2',end=mt.size===c.length;$('#psay').textContent=two?(end?(sc[0]===sc[1]?`A tie, ${sc[0]} each.`:`Player ${sc[0]>sc[1]?1:2} wins, ${Math.max(...sc)} to ${Math.min(...sc)}.`):`Player ${tn+1}'s turn. Score ${sc[0]} to ${sc[1]}.`):end?`All matched in ${tr} tries.`:`${tr} tries`}
+  G.onclick=e=>{const b=e.target.closest('button');if(!b||lock)return;const i=+b.dataset.i;if(up.includes(i)||mt.has(i))return;up.push(i);if(up.length===2){tr++;if(c[up[0]]===c[up[1]]){up.forEach(x=>mt.add(x));sc[tn]++;up=[]}else{lock=true;to=setTimeout(()=>{up=[];lock=false;tn=$('#ppl').value==='2'?1-tn:0;draw()},950)}}draw()};
+  $('#pnew').onclick=$('#psz').onchange=$('#ppl').onchange=fresh;onShow.pairs=()=>{if(!c.length)fresh()};
+}
+
+/* ---------- four in a row ---------- */
+{
+  const G=$('#fg'),L=[];for(let c=0;c<7;c++)for(let r=0;r<6;r++)for(const [a,b] of [[1,0],[0,1],[1,1],[1,-1]]){const l=range(4).map(k=>[c+a*k,r+b*k]);if(l.every(([x,y])=>x<7&&y>=0&&y<6))L.push(l.map(([x,y])=>y*7+x))}
+  let b=[],mv=[],busy=false,md='2';
+  const s0=LS.get('four',null);if(s0){mv=s0.mv;md=s0.md}
+  const rep=()=>{b=Array(42).fill(0);mv.forEach((c,i)=>drop(b,c,i%2+1))};
+  function drop(a,c,p){for(let r=5;r>=0;r--)if(!a[r*7+c]){a[r*7+c]=p;return r*7+c}return-1}
+  const line=a=>L.find(l=>a[l[0]]&&l.every(i=>a[i]===a[l[0]]));
+  const ev=a=>{let s=0;for(const l of L){let x=0,y=0;for(const i of l){if(a[i]===2)x++;else if(a[i]===1)y++}if(x&&y)continue;s+=x===3?9:x===2?2:0;s-=y===3?9:y===2?2:0}for(let r=0;r<6;r++)s+=a[r*7+3]===2?2:a[r*7+3]===1?-2:0;return s};
+  const OR=[3,2,4,1,5,0,6];
+  function mm(a,d,al,be,me){const w=line(a);if(w)return a[w[0]]===2?1e4+d:-1e4-d;if(!d||a.every(Boolean))return ev(a);let v=me?-1e9:1e9;for(const c of OR){const i=drop(a,c,me?2:1);if(i<0)continue;const x=mm(a,d-1,al,be,!me);a[i]=0;if(me){v=Math.max(v,x);al=Math.max(al,v)}else{v=Math.min(v,x);be=Math.min(be,v)}if(al>=be)break}return v}
+  function best(d){let bv=-1e9,bc=[];for(const c of OR){const i=drop(b,c,2);if(i<0)continue;const v=mm(b,d-1,-1e9,1e9,false);b[i]=0;if(v>bv){bv=v;bc=[c]}else if(v===bv)bc.push(c)}return bc[Math.random()*bc.length|0]}
+  G.innerHTML=range(7).map(c=>`<button data-c="${c}" aria-label="Column ${c+1}">${'<i></i>'.repeat(6)}</button>`).join('');
+  function draw(nw=-1){const w=line(b),t=mv.length%2;[...G.children].forEach((col,c)=>[...col.children].forEach((x,r)=>{const i=r*7+c;x.className=(b[i]===1?'a':b[i]===2?'b':'')+(w&&w.includes(i)?' w':'')+(i===nw?' nw':'')}));
+    const N=md==='2'?['Yellow','Red']:['You','The computer'];$('#fsay').textContent=w?(md==='2'?`${N[b[w[0]]-1]} wins.`:b[w[0]]===1?'You win.':'The computer wins.'):mv.length===42?'A draw.':md==='2'?`${N[t]} to play`:t?'Thinking':'Your turn (yellow)'}
+  function play(c){if(line(b)||mv.length>41)return false;const i=drop(b,c,mv.length%2+1);if(i<0)return false;mv.push(c);LS.set('four',{mv,md});draw(i);return true}
+  function reply(){if(md==='2'||mv.length%2===0||line(b)||mv.length>41)return;busy=true;setTimeout(()=>{play(md==='e'&&Math.random()<.25?OR.filter(c=>!b[c])[0]:best(md==='e'?2:6));busy=false},260)}
+  G.onclick=e=>{const x=e.target.closest('button');if(!x||busy)return;if(play(+x.dataset.c))reply()};
+  $('#fnew').onclick=()=>{if(busy)return;mv=[];rep();LS.set('four',{mv,md});draw()};
+  $('#fun').onclick=()=>{if(busy||!mv.length)return;mv.pop();if(md!=='2'&&mv.length%2)mv.pop();rep();LS.set('four',{mv,md});draw()};
+  $('#fmd').onchange=e=>{md=e.target.value;mv=[];rep();LS.set('four',{mv,md});draw()};
+  onShow.four=()=>{$('#fmd').value=md;rep();draw();reply()};
+}
+show();
+}
+</script>
+<script>
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const p=document.createElement('p');p.id='offline';p.textContent='Saved on this device. It will open with no internet.';p.style.cssText='text-align:center;padding:0 16px 30px;font-weight:600';document.querySelector('#home').append(p)}).catch(()=>{});
+</script>
+</body>
+</html>
